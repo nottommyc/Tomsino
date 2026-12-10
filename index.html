@@ -1,4 +1,4 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -47,7 +47,7 @@
 
   body {
     margin: 0;
-    padding: 20px 14px;
+    padding: 8px 12px;
     background:
       radial-gradient(circle at 50% 15%, rgba(201, 162, 75, 0.08), transparent 55%),
       linear-gradient(180deg, #0d0706 0%, #19110e 55%, #090504 100%);
@@ -55,8 +55,8 @@
     color: var(--ivory);
     display: flex;
     justify-content: center;
-    align-items: center;
-    min-height: 100vh;
+    align-items: flex-start;
+    min-height: 100dvh;
     position: relative;
     overflow-x: hidden;
   }
@@ -83,34 +83,40 @@
     position: relative;
     z-index: 1;
     width: 100%;
-    max-width: 960px;
+    max-width: 1120px;
+    transform-origin: top center;
     background: linear-gradient(180deg, #241914 0%, #17100d 100%);
     border: 1px solid var(--brass-dim);
     outline: 2px solid rgba(201, 162, 75, 0.25);
-    outline-offset: -7px;
+    outline-offset: -6px;
     box-shadow:
       0 24px 60px rgba(0, 0, 0, 0.85),
       inset 0 0 40px rgba(0, 0, 0, 0.65);
   }
 
   .marquee-header {
-    padding: 16px 22px 12px;
+    padding: 8px 18px 6px;
     text-align: center;
     border-bottom: 1px solid rgba(201, 162, 75, 0.35);
     background: linear-gradient(180deg, rgba(201, 162, 75, 0.08), transparent);
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
   }
 
   .marquee-kicker {
-    font-size: 11px;
-    letter-spacing: 4px;
+    font-size: 10px;
+    letter-spacing: 3.5px;
     text-transform: uppercase;
     color: var(--brass);
-    margin-bottom: 4px;
+    margin-bottom: 0;
   }
 
   .marquee-title {
     margin: 0;
-    font-size: 26px;
+    font-size: 20px;
     font-weight: normal;
     letter-spacing: 3px;
     color: var(--ivory);
@@ -128,8 +134,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 16px;
-    gap: 10px;
+    padding: 7px 14px;
+    gap: 8px;
     flex-wrap: wrap;
     border-bottom: 1px solid rgba(201, 162, 75, 0.25);
     background: rgba(10, 6, 5, 0.52);
@@ -137,19 +143,19 @@
 
   .tabs {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     flex-wrap: wrap;
   }
 
   button {
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: 11px;
-    letter-spacing: 1.2px;
+    font-size: 10.5px;
+    letter-spacing: 1px;
     text-transform: uppercase;
     background: linear-gradient(180deg, #2d201a, #1c130f);
     color: var(--ivory);
     border: 1px solid var(--brass-dim);
-    padding: 7px 11px;
+    padding: 5px 9px;
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
   }
@@ -413,8 +419,8 @@
      PARLOR REGULARS / WHO'S RIGHT BOOTH & SPEECH BUBBLES
      ========================================================= */
   .regulars-booth {
-    margin: 12px 16px 0;
-    padding: 12px 14px 14px;
+    margin: 8px 14px 0;
+    padding: 8px 12px 9px;
     background: linear-gradient(180deg, rgba(16, 10, 8, 0.88), rgba(24, 15, 12, 0.92));
     border: 1px solid rgba(201, 162, 75, 0.38);
     box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
@@ -426,7 +432,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     flex-wrap: wrap;
   }
 
@@ -451,8 +457,8 @@
 
   .bubble-stage {
     position: relative;
-    min-height: 88px;
-    margin-bottom: 13px;
+    min-height: 58px;
+    margin-bottom: 9px;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -465,18 +471,18 @@
   .speech-bubble {
     position: relative;
     width: 100%;
-    max-width: 800px;
+    max-width: 880px;
     background: linear-gradient(180deg, var(--ivory) 0%, var(--ivory-shadow) 100%);
     color: var(--ink);
     border: 1.5px solid #5c4928;
     border-radius: 6px;
-    padding: 9px 14px;
+    padding: 6px 12px;
     box-shadow:
       0 8px 20px rgba(0, 0, 0, 0.65),
       inset 0 0 0 2px rgba(201, 162, 75, 0.35);
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 11px;
     animation: bubblePop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
   }
 
@@ -487,8 +493,8 @@
 
   .bubble-portrait-ring {
     flex-shrink: 0;
-    width: 56px;
-    height: 56px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     border: 2px solid #7d6124;
     outline: 1.5px solid var(--brass-bright);
@@ -577,7 +583,7 @@
     position: relative;
     background: linear-gradient(180deg, #211612 0%, #130c0a 100%);
     border: 1px solid rgba(201, 162, 75, 0.28);
-    padding: 8px 6px;
+    padding: 5px 5px;
     text-align: center;
     cursor: pointer;
     transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
@@ -595,9 +601,9 @@
   }
 
   .npc-avatar {
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 6px;
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 4px;
     border-radius: 50%;
     border: 2px solid var(--brass);
     background: radial-gradient(circle at 35% 30%, #3a271e, #120907);
@@ -902,12 +908,12 @@
   }
 
   .npc-role {
-    font-size: 9px;
+    font-size: 8.5px;
     color: var(--brass-bright);
-    letter-spacing: 0.3px;
-    margin: 3px 0 4px;
-    line-height: 1.25;
-    min-height: 24px;
+    letter-spacing: 0.2px;
+    margin: 2px 0 3px;
+    line-height: 1.2;
+    min-height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -927,9 +933,9 @@
      DYNAMIC TABLE FELT, PLAYING CARDS & DEALING ANIMATIONS
      ========================================================= */
   .table {
-    margin: 12px 16px 14px;
-    padding: 18px 18px;
-    min-height: 410px;
+    margin: 8px 14px 8px;
+    padding: 12px 14px;
+    min-height: 315px;
     background: radial-gradient(ellipse at 50% 35%, var(--felt-center), var(--felt-edge) 78%);
     border: 1.5px solid var(--felt-border);
     box-shadow:
@@ -948,36 +954,36 @@
 
   .hand-area {
     text-align: center;
-    min-height: 126px;
+    min-height: 102px;
   }
 
   .hand-label {
-    font-size: 11px;
-    letter-spacing: 2.3px;
+    font-size: 10.5px;
+    letter-spacing: 2px;
     text-transform: uppercase;
     color: var(--felt-accent);
-    margin-bottom: 8px;
+    margin-bottom: 5px;
   }
 
   .cards-row {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
     perspective: 700px;
   }
 
   .card {
-    width: 74px;
-    height: 108px;
+    width: 62px;
+    height: 88px;
     background: linear-gradient(180deg, var(--card-face-top) 0%, var(--card-face-bottom) 100%);
     border-radius: 5px;
     border: 1.5px solid var(--card-face-border);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.58);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.58);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 5px 6px;
+    padding: 4px 5px;
     font-weight: bold;
     position: relative;
     transition: transform 0.14s ease, box-shadow 0.14s ease;
@@ -1030,7 +1036,7 @@
   }
 
   .card-corner {
-    font-size: 13px;
+    font-size: 11.5px;
     line-height: 1.05;
     text-align: left;
     font-family: Georgia, serif;
@@ -1041,7 +1047,7 @@
   }
 
   .card-center {
-    font-size: 26px;
+    font-size: 21px;
     text-align: center;
     line-height: 1;
   }
@@ -1080,13 +1086,13 @@
     background: rgba(12, 8, 6, 0.76);
     border-top: 1px solid rgba(201, 162, 75, 0.35);
     border-bottom: 1px solid rgba(201, 162, 75, 0.35);
-    padding: 9px 14px;
+    padding: 6px 12px;
     text-align: center;
-    font-size: 12.5px;
-    letter-spacing: 1.6px;
+    font-size: 11.5px;
+    letter-spacing: 1.4px;
     text-transform: uppercase;
     color: var(--brass-bright);
-    margin: 12px 0;
+    margin: 7px 0;
     transition: box-shadow 0.25s ease, border-color 0.25s ease;
   }
 
@@ -6018,6 +6024,35 @@
   renderPrizeGrid();
   renderDisplayCase();
   saveProgressNow(false);
+
+  // =========================================================
+  // AUTO-FIT PARLOR FRAME TO DESKTOP VIEWPORT HEIGHT
+  // =========================================================
+  function fitParlorToViewport() {
+    const frame = document.querySelector('.parlor-frame');
+    if (!frame) return;
+    frame.style.zoom = '';
+    frame.style.transform = '';
+    document.body.style.height = '';
+
+    if (window.innerWidth <= 760) return;
+
+    const availableH = window.innerHeight - 16;
+    const naturalH = frame.scrollHeight;
+    if (naturalH > availableH && availableH > 420) {
+      const scale = Math.max(0.68, availableH / naturalH);
+      if ('zoom' in frame.style) {
+        frame.style.zoom = scale.toFixed(4);
+      } else {
+        frame.style.transform = `scale(${scale.toFixed(4)})`;
+        document.body.style.height = `${Math.ceil(naturalH * scale) + 16}px`;
+      }
+    }
+  }
+
+  window.addEventListener('resize', fitParlorToViewport);
+  window.addEventListener('load', fitParlorToViewport);
+  setTimeout(fitParlorToViewport, 60);
 </script>
 </body>
 </html>
