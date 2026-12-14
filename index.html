@@ -1057,15 +1057,67 @@
     gap: 10px;
   }
 
-  .shop-card {
-    background: rgba(14, 9, 6, 0.72);
-    border: 1px solid rgba(201,162,75,0.45);
-    border-radius: 10px;
-    padding: 10px;
+  /* WALL OF FAME & SECRET WALL OF SHAME */
+  .walls-split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .wall-board {
+    background: linear-gradient(180deg, #1d120b 0%, #110a06 100%);
+    border: 2px solid var(--brass);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: inset 0 0 22px rgba(0,0,0,0.75);
+  }
+
+  .wall-board.shame-board {
+    border-color: #991b1b;
+    background: linear-gradient(180deg, #220e0e 0%, #120707 100%);
+  }
+
+  .plaque-card {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(201, 162, 75, 0.45);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 8px;
+  }
+
+  .shame-board .plaque-card {
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+
+  .plaque-card.is-you {
+    background: rgba(201, 162, 75, 0.16);
+    border-color: var(--brass-bright);
+    box-shadow: 0 0 12px rgba(230, 195, 106, 0.25);
+  }
+
+  .shame-board .plaque-card.is-you {
+    background: rgba(153, 27, 27, 0.28);
+    border-color: #f87171;
+    box-shadow: 0 0 12px rgba(248, 113, 113, 0.25);
+  }
+
+  .plaque-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .plaque-left img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--brass);
+    flex-shrink: 0;
   }
 
   /* COIN SHOWER */
@@ -1177,6 +1229,7 @@
         <option value="pk">📍 1924 Brass Plinko Wall</option>
         <option value="wf">🎡 1924 Wheel of Fortune</option>
         <option value="bar">🍸 1924 Speakeasy Bar</option>
+        <option value="wall">🏛️ Wall of Fame &amp; Shame</option>
         <option value="prize">🏆 Prize Cage &amp; Relics</option>
       </select>
       <button class="btn" onclick="toggleDrawer('map-drawer')">🗺️ Floor Map</button>
@@ -1192,6 +1245,7 @@
       <button class="qtab" data-game="pk" onclick="switchGame('pk')">📍 Plinko</button>
       <button class="qtab" data-game="wf" onclick="switchGame('wf')">🎡 Wheel Show</button>
       <button class="qtab" data-game="bar" onclick="switchGame('bar')">🍸 Bar</button>
+      <button class="qtab" data-game="wall" onclick="switchGame('wall')">🏛️ Fame &amp; Shame</button>
     </div>
   </div>
 
@@ -1760,6 +1814,34 @@
         <div class="prize-grid" id="prize-cage-grid"></div>
       </div>
 
+      <!-- 16. WALL OF FAME & SECRET WALL OF SHAME -->
+      <div class="game-panel" id="panel-wall">
+        <div class="table-head">
+          <h2>🏛️ The Velvet Parlor Ledger Walls</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Immortalizing the Parlor's Top Drinkers &amp; Heaviest ATM Borrowers</span>
+        </div>
+
+        <div class="walls-split">
+          <div class="wall-board">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(201,162,75,0.35); padding-bottom:6px;">
+              <strong style="color:var(--brass-bright); font-size:13.5px; text-transform:uppercase;">🏆 Wall of Fame · Top 3 Drinkers</strong>
+              <span style="font-size:10.5px; color:var(--muted);">Custom Usernames Only</span>
+            </div>
+            <div id="fame-eligibility-note" style="font-size:11px; color:var(--muted); margin-top:6px;"></div>
+            <div id="wall-of-fame-list"></div>
+          </div>
+
+          <div class="wall-board shame-board">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(239,68,68,0.35); padding-bottom:6px;">
+              <strong style="color:#f87171; font-size:13.5px; text-transform:uppercase;">🫣 Wall of Shame · Top 3 ATM Withdrawers</strong>
+              <span style="font-size:10.5px; color:#fca5a5;">House Ledger</span>
+            </div>
+            <div style="font-size:11px; color:#fca5a5; margin-top:6px;">The pit boss quietly logs every Safe-Deposit Marker drawn at the cage...</div>
+            <div id="wall-of-shame-list"></div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -1816,6 +1898,9 @@
   let activeTableGame = 'bj';
   let unlockedPrizes = new Set();
   let currentDrink = null; // { name, sips }
+  let playerDrinksOrdered = 0;
+  let playerAtmWithdrawn = 0;
+  let hasCustomUsername = false;
 
   const ALL_TABLES = ['bj', 'vp', 'rl', 'th', 'bc', 'cr', 'tp', 'sl', 'sb', 'wr', 'hr', 'pk', 'wf'];
   const bets = { bj: 50, vp: 50, rl: 50, th: 50, bc: 50, cr: 50, tp: 50, sl: 50, sb: 50, wr: 50, hr: 100, pk: 50, wf: 50 };
@@ -2115,8 +2200,10 @@
 
   function rebuyChips() {
     chips += 500;
+    playerAtmWithdrawn += 500;
     sfx.chip();
     updateHUD();
+    renderWalls();
     triggerRandomBanter('lose');
   }
 
@@ -2167,6 +2254,7 @@
     renderAllRivalTurnStrips();
     renderAllWagerVisuals();
     if (gameKey === 'pk') drawPlinkoBoard();
+    if (gameKey === 'wall') renderWalls();
   }
 
   function toggleDrawer(id) {
@@ -2195,6 +2283,7 @@
       ['pk', '📍 1924 Brass Plinko Wall', '6 Difficulty Modes + Bumpers'],
       ['wf', '🎡 1924 Wheel of Fortune', 'TV Game Show Puzzle & Wheel'],
       ['bar', '🍸 1924 Speakeasy Bar', '2-Sip Cocktails & Booth Rounds'],
+      ['wall', '🏛️ Wall of Fame & Shame', 'Top Drinkers & House Ledger'],
       ['prize', '🏆 Prize Cage & Relics', 'Redeem Comp Tickets']
     ];
     document.getElementById('map-rooms-grid').innerHTML = rooms.map(([k, title, sub]) =>
@@ -2225,7 +2314,13 @@
     const val = document.getElementById('studio-target-select').value;
     const obj = val === 'player' ? playerProfile : NPCS[parseInt(val, 10)];
     if (!obj) return;
-    obj.name = document.getElementById('st-name').value || obj.name;
+    const typedName = (document.getElementById('st-name').value || '').trim();
+    if (typedName) {
+      obj.name = typedName;
+      if (val === 'player' && typedName !== 'Ace High-Roller') {
+        hasCustomUsername = true;
+      }
+    }
     obj.role = document.getElementById('st-role').value || obj.role;
     obj.appearance = {
       bg: document.getElementById('st-bg').value,
@@ -3842,6 +3937,7 @@
     const item = BAR_MENU.find(i => i.id === id);
     if (!item || chips < item.price) return;
     updateChips(-item.price);
+    playerDrinksOrdered += (id === 'round' ? 3 : 1);
     sfx.barBell();
     if (id === 'round') {
       compTickets += 5;
@@ -3857,6 +3953,7 @@
     }
     updateHUD();
     updateBarStageVisual();
+    renderWalls();
   }
 
   function sipDrink() {
@@ -3915,6 +4012,99 @@
   }
 
   /* =========================================================
+     WALL OF FAME (TOP 3 DRINKERS) & SECRET WALL OF SHAME (ATM)
+     ========================================================= */
+  const FAME_RIVALS = [
+    { name: 'Velvet Vivian', role: 'Champagne Socialite', drinks: 7, avatar: renderPortraitSVG({ bg: '#7f1d1d', skin: '#f5d0b5', hairStyle: 'waves', hairColor: '#d4a84f', hat: 'cloche', glasses: 'none', facial: 'pearls', tie: '#b45309' }) },
+    { name: 'Buster O\'Malley', role: 'Brass Rail Regular', drinks: 4, avatar: renderPortraitSVG({ bg: '#2c1d13', skin: '#e6b38a', hairStyle: 'crop', hairColor: '#8c4a27', hat: 'newsboy', glasses: 'none', facial: 'stache', tie: '#15803d' }) },
+    { name: 'Duchess Pearl', role: 'Midnight Patron', drinks: 2, avatar: renderPortraitSVG({ bg: '#1e3a8a', skin: '#c68656', hairStyle: 'bob', hairColor: '#1b1410', hat: 'none', glasses: 'wire', facial: 'pearls', tie: '#6b21a8' }) }
+  ];
+
+  const SHAME_RIVALS = [
+    { name: 'Slippery Sal', role: 'Chronic Marker Borrower', withdrawn: 2500, avatar: renderPortraitSVG({ bg: '#2c1d13', skin: '#e6b38a', hairStyle: 'bald', hairColor: '#1b1410', hat: 'fedora', glasses: 'shades', facial: 'stache', tie: '#991b1b' }) },
+    { name: 'Tin-Cup Tommy', role: 'Cage Regular', withdrawn: 1500, avatar: renderPortraitSVG({ bg: '#14532d', skin: '#f5d0b5', hairStyle: 'crop', hairColor: '#3d2618', hat: 'none', glasses: 'wire', facial: 'none', tie: '#1d4ed8' }) },
+    { name: 'Broke-Pocket Pete', role: 'IOU Collector', withdrawn: 500, avatar: renderPortraitSVG({ bg: '#78350f', skin: '#8d5524', hairStyle: 'pomp', hairColor: '#1b1410', hat: 'boater', glasses: 'monocle', facial: 'beard', tie: '#b45309' }) }
+  ];
+
+  function promptSetUsernameForFame() {
+    toggleDrawer('avatar-drawer');
+    const nameInput = document.getElementById('st-name');
+    if (nameInput) {
+      nameInput.focus();
+      nameInput.select();
+    }
+  }
+
+  function renderWalls() {
+    const fameList = document.getElementById('wall-of-fame-list');
+    const shameList = document.getElementById('wall-of-shame-list');
+    const noteEl = document.getElementById('fame-eligibility-note');
+    if (!fameList || !shameList) return;
+
+    if (noteEl) {
+      if (hasCustomUsername) {
+        noteEl.innerHTML = `Registered as <strong style="color:var(--brass-bright);">${playerProfile.name}</strong> (${playerDrinksOrdered} drinks poured) — eligible for the Top 3 plaques!`;
+      } else {
+        noteEl.innerHTML = `Playing anonymously as <em>Ace High-Roller</em> (${playerDrinksOrdered} drinks). <button class="btn" style="padding:2px 7px; font-size:10px; margin-left:4px;" onclick="promptSetUsernameForFame()">Set Username to Qualify</button>`;
+      }
+    }
+
+    const famePool = [...FAME_RIVALS];
+    if (hasCustomUsername && playerDrinksOrdered > 0) {
+      famePool.push({
+        name: playerProfile.name,
+        role: playerProfile.role,
+        drinks: playerDrinksOrdered,
+        avatar: playerProfile.avatar,
+        isYou: true
+      });
+    }
+    const topDrinkers = famePool.sort((a, b) => b.drinks - a.drinks).slice(0, 3);
+    const medals = ['🥇 #1', '🥈 #2', '🥉 #3'];
+
+    fameList.innerHTML = topDrinkers.map((entry, idx) => `
+      <div class="plaque-card ${entry.isYou ? 'is-you' : ''}">
+        <div class="plaque-left">
+          <strong style="color:var(--brass-bright); font-size:12px; width:38px;">${medals[idx]}</strong>
+          <img src="${entry.avatar}" alt="${entry.name}" />
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:bold; color:var(--ivory); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${entry.name} ${entry.isYou ? '(YOU)' : ''}</div>
+            <div style="font-size:10px; color:var(--muted);">${entry.role}</div>
+          </div>
+        </div>
+        <strong style="color:#4ade80; font-size:12px; white-space:nowrap;">🍸 ${entry.drinks} Drinks</strong>
+      </div>
+    `).join('');
+
+    const shamePool = [...SHAME_RIVALS];
+    if (playerAtmWithdrawn > 0) {
+      shamePool.push({
+        name: playerProfile.name,
+        role: hasCustomUsername ? playerProfile.role : 'Anonymous Marker Borrower',
+        withdrawn: playerAtmWithdrawn,
+        avatar: playerProfile.avatar,
+        isYou: true
+      });
+    }
+    const topWithdrawers = shamePool.sort((a, b) => b.withdrawn - a.withdrawn).slice(0, 3);
+    const shameBadges = ['💀 #1', '⛓️ #2', '📉 #3'];
+
+    shameList.innerHTML = topWithdrawers.map((entry, idx) => `
+      <div class="plaque-card ${entry.isYou ? 'is-you' : ''}">
+        <div class="plaque-left">
+          <strong style="color:#f87171; font-size:12px; width:38px;">${shameBadges[idx]}</strong>
+          <img src="${entry.avatar}" alt="${entry.name}" />
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:bold; color:var(--ivory); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${entry.name} ${entry.isYou ? '(YOU)' : ''}</div>
+            <div style="font-size:10px; color:#fca5a5;">${entry.role}</div>
+          </div>
+        </div>
+        <strong style="color:#f87171; font-size:12px; white-space:nowrap;">🏧 $${entry.withdrawn.toLocaleString()}</strong>
+      </div>
+    `).join('');
+  }
+
+  /* =========================================================
      12. MASTER INITIALIZATION
      ========================================================= */
   function renderAllUI() {
@@ -3926,6 +4116,7 @@
     renderDerbyUI();
     renderBarMenu();
     renderPrizeCage();
+    renderWalls();
     drawPlinkoBoard();
     renderDieFace('cr-d1', 1);
     renderDieFace('cr-d2', 6);
