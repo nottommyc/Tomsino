@@ -32,7 +32,7 @@
     padding: 10px;
   }
 
-  /* === 1924 SPEAKEASY ATMOSPHERE & TACTILE CSS === */
+  /* === STEP 1: 1924 SPEAKEASY ATMOSPHERE & TACTILE CSS === */
   #speakeasy-vignette {
     position: fixed;
     inset: 0;
@@ -1331,7 +1331,7 @@
 </style>
 </head>
 <body>
-<!-- Speakeasy Ambient Atmosphere Overlay -->
+<!-- Step 1: Speakeasy Ambient Atmosphere Overlay -->
 <div id="speakeasy-vignette"></div>
 <canvas id="speakeasy-atmosphere"></canvas>
 
@@ -1340,4 +1340,3274 @@
   <header>
     <div class="brand">
       <div class="player-badge-wrap" onclick="toggleDrawer('avatar-drawer')" title="Click to customize your 1924 Avatar">
-        <img id="hud-player-avatar" src=""
+        <img id="hud-player-avatar" src="" alt="You" />
+        <div>
+          <h1 id="hud-player-name">Ace High-Roller</h1>
+          <span id="hud-player-title">1924 Velvet Parlor VIP · Edit Look</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <div class="stat-pill"><small>Your Stack</small><strong id="hud-chips">$1,500</strong></div>
+      <div class="stat-pill"><small>Comp Tickets</small><strong id="hud-tickets">🎟️ 0</strong></div>
+      <div class="stat-pill"><small>Bust-Outs</small><strong id="hud-bustouts">💀 0</strong></div>
+      <div class="stat-pill" id="hud-drink-pill"><small>Bar Glass</small><strong id="hud-drink">Empty</strong></div>
+      <button class="btn" onclick="sipDrink()">Sip Glass</button>
+      <button class="btn" onclick="rebuyChips()">+$500 Marker</button>
+      <button class="btn" id="sound-btn" onclick="toggleSound()">🔊 Sound</button>
+    </div>
+  </header>
+
+  <!-- FLOOR NAVIGATION -->
+  <div class="floor-nav">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <select class="floor-select" id="floor-select" onchange="switchGame(this.value)">
+        <option value="bj">♠ Velvet Blackjack (3:2)</option>
+        <option value="vp">🃏 Jacks or Better Video Poker</option>
+        <option value="rl">🎡 3D Brass Roulette</option>
+        <option value="th">🤠 Heads-Up Texas Hold'em</option>
+        <option value="bc">👑 Punto Banco Baccarat</option>
+        <option value="cr">🎲 Street Craps</option>
+        <option value="tp">♣ Three-Card Poker</option>
+        <option value="sl">🎰 5-Cabinet Brass Slots</option>
+        <option value="sb">🀄 Grand Hazard Sic Bo</option>
+        <option value="wr">⚔️ High-Card Parlor War</option>
+        <option value="hr">🏇 1924 Velvet Downs Derby</option>
+        <option value="pk">📍 1924 Brass Plinko Wall</option>
+        <option value="wf">🎡 1924 Wheel of Fortune</option>
+        <option value="bar">🍸 1924 Speakeasy Bar</option>
+        <option value="wall">🏛️ Wall of Fame &amp; Shame</option>
+        <option value="prize">🏆 Prize Cage &amp; Relics</option>
+      </select>
+      <button class="btn" onclick="toggleDrawer('map-drawer')">🗺️ Floor Map</button>
+      <button class="btn" onclick="toggleDrawer('avatar-drawer')">🎩 Avatar Studio</button>
+    </div>
+
+    <div class="quick-tabs">
+      <button class="qtab active" data-game="bj" onclick="switchGame('bj')">♠ Blackjack</button>
+      <button class="qtab" data-game="rl" onclick="switchGame('rl')">🎡 Roulette</button>
+      <button class="qtab" data-game="th" onclick="switchGame('th')">🤠 Hold'em</button>
+      <button class="qtab" data-game="sl" onclick="switchGame('sl')">🎰 Slots</button>
+      <button class="qtab" data-game="hr" onclick="switchGame('hr')">🏇 Derby</button>
+      <button class="qtab" data-game="pk" onclick="switchGame('pk')">📍 Plinko</button>
+      <button class="qtab" data-game="wf" onclick="switchGame('wf')">🎡 Wheel Show</button>
+      <button class="qtab" data-game="bar" onclick="switchGame('bar')">🍸 Bar</button>
+      <button class="qtab" data-game="wall" onclick="switchGame('wall')">🏛️ Fame &amp; Shame</button>
+    </div>
+  </div>
+
+  <!-- FLOOR MAP DRAWER -->
+  <div class="drawer-panel hidden" id="map-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="color:var(--brass-bright); font-size:13px;">🗺️ 1924 VELVET PARLOR ARCHITECTURAL FLOORPLAN</strong>
+      <button class="btn" onclick="toggleDrawer('map-drawer')">Close Map</button>
+    </div>
+    <div class="map-grid" id="map-rooms-grid"></div>
+  </div>
+
+  <!-- AVATAR STUDIO DRAWER -->
+  <div class="drawer-panel hidden" id="avatar-drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--brass-bright); font-size:13px;">🎩 1924 PORTRAIT &amp; WARDROBE STUDIO</strong>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" onclick="randomizeStudioTarget()">🎲 Randomize Look</button>
+        <button class="btn btn-primary" onclick="toggleDrawer('avatar-drawer')">Done</button>
+      </div>
+    </div>
+    <div class="studio-layout">
+      <div class="studio-preview-box">
+        <img id="studio-preview-img" src="" alt="Preview" />
+        <div class="studio-field">
+          <label>Editing Seat</label>
+          <select id="studio-target-select" onchange="loadStudioTarget()">
+            <option value="player">★ Your High-Roller Avatar</option>
+            <option value="0">Seat 1 Regular</option>
+            <option value="1">Seat 2 Regular</option>
+            <option value="2">Seat 3 Regular</option>
+            <option value="3">Seat 4 Regular</option>
+            <option value="4">Seat 5 Regular</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <div class="studio-field"><label>Display Name</label><input id="st-name" oninput="applyStudioChanges()" /></div>
+        <div class="studio-field"><label>Parlor Title</label><input id="st-role" oninput="applyStudioChanges()" /></div>
+        <div class="studio-field"><label>Backdrop</label>
+          <select id="st-bg" onchange="applyStudioChanges()">
+            <option value="#2c1d13">Mahogany Wood</option>
+            <option value="#14532d">Emerald Felt</option>
+            <option value="#7f1d1d">Velvet Crimson</option>
+            <option value="#1e3a8a">Midnight Blue</option>
+            <option value="#78350f">24k Gold Leaf</option>
+          </select>
+        </div>
+        <div class="studio-field"><label>Skin Tone</label>
+          <select id="st-skin" onchange="applyStudioChanges()">
+            <option value="#f5d0b5">Porcelain</option>
+            <option value="#e6b38a">Warm Sand</option>
+            <option value="#c68656">Olive Bronze</option>
+            <option value="#8d5524">Chestnut</option>
+            <option value="#5c3818">Deep Espresso</option>
+          </select>
+        </div>
+        <div class="studio-field"><label>Hair Style</label>
+          <select id="st-hairStyle" onchange="applyStudioChanges()">
+            <option value="pomp">Slick Pompadour</option>
+            <option value="crop">Ivy League Crop</option>
+            <option value="waves">1924 Marcel Waves</option>
+            <option value="bob">Flapper Bob Cut</option>
+            <option value="bald">Clean Shaved</option>
+          </select>
+        </div>
+        <div class="studio-field"><label>Hair Color</label>
+          <select id="st-hairColor" onchange="applyStudioChanges()">
+            <option value="#1b1410">Jet Black</option>
+            <option value="#3d2618">Espresso Brown</option>
+            <option value="#8c4a27">Auburn</option>
+            <option value="#d4a84f">Champagne Blonde</option>
+            <option value="#9ca3af">Silver Fox</option>
+          </select>
+        </div>
+        <div class="studio-field"><label>Headwear</label>
+          <select id="st-hat" onchange="applyStudioChanges()">
+            <option value="none">None</option>
+            <option value="fedora">Felt Fedora</option>
+            <option value="boater">Straw Boater</option>
+            <option value="tophat">Silk Top Hat</option>
+            <option value="cloche">1924 Cloche Hat</option>
+            <option value="newsboy">Wool Newsboy Cap</option>
+          </select>
+        </div>
+        <div class="studio-field"><label>Eyewear</label>
+          <select id="st-glasses" onchange="applyStudioChanges()">
+            <option value="none">None</option>
+            <option value="wire">Gold Wire Rims</option>
+            <option value="shades">Noir Shades</option>
+            <option value="monocle">Brass Monocle</option>
+          </select>
+        </div>
+        <div class="studio-field"><label>Facial Hair / Gems</label>
+          <select id="st-facial" onchange="applyStudioChanges()">
+            <option value="none">Clean</option>
+            <option value="stache">Handlebar Stache</option>
+            <option value="beard">Full Beard</option>
+            <option value="pearls">1924 Pearl Necklace</option>
+          </select>
+        </div>
+        <div class="studio-field"><label>Evening Attire</label>
+          <select id="st-tie" onchange="applyStudioChanges()">
+            <option value="#991b1b">Crimson Bowtie</option>
+            <option value="#1d4ed8">Cobalt Suit</option>
+            <option value="#15803d">Emerald Velvet</option>
+            <option value="#6b21a8">Royal Plum</option>
+            <option value="#b45309">24k Brass Tux</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN PARLOR BODY -->
+  <div class="parlor-content">
+    <!-- REGULARS BOOTH -->
+    <div class="regulars-booth">
+      <div class="booth-top">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:11px; color:var(--brass-bright); text-transform:uppercase; letter-spacing:0.9px;">Backroom Booth · Out-Bet &amp; Bust Rivals</strong>
+          <div class="vibe-pill">
+            <span id="vibe-label" style="color:var(--brass-bright); font-weight:bold;">😐 Calm</span>
+            <div class="vibe-track"><div class="vibe-fill" id="vibe-fill"></div></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn" onclick="randomizeAllRegulars()">🎲 New Booth Cast</button>
+          <button class="btn" onclick="triggerRandomBanter('bar')">🍸 Booth Banter</button>
+        </div>
+      </div>
+
+      <div class="regulars-grid" id="regulars-grid"></div>
+
+      <div class="banter-bar">
+        <img id="banter-avatar" src="" alt="Speaker" />
+        <div>
+          <div id="banter-speaker" style="font-size:10px; font-weight:bold; color:var(--brass-bright); text-transform:uppercase;">Booth Regular</div>
+          <div id="banter-quote" style="font-size:12px; font-style:italic;">"Step up to the felt—out-bet your rival to drain their stack twice as fast!"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GAMING TABLE -->
+    <div class="table-surface">
+
+      <!-- 1. BLACKJACK -->
+      <div class="game-panel active" id="panel-bj">
+        <div class="table-head">
+          <h2>♠ Velvet Blackjack (3:2)</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Wager: <strong id="bet-disp-bj">$50</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-bj"></div>
+        <div class="rival-turn-strip" id="rival-turn-bj"></div>
+
+        <div style="text-align:center; font-size:11px; color:var(--muted);">DEALER HAND <span id="bj-d-score"></span></div>
+        <div class="cards-row" id="bj-d-cards"></div>
+
+        <div class="wager-visual-spot" id="wager-vis-bj"></div>
+
+        <div style="text-align:center; font-size:11px; color:var(--muted);">YOUR HAND <span id="bj-p-score"></span></div>
+        <div class="cards-row" id="bj-p-cards"></div>
+
+        <div class="status-banner" id="bj-status">Place your wager and click Deal Hand!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('bj',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('bj',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('bj',100)">$100</button>
+            <button class="chip-btn chip-250" onclick="setTableBet('bj',250)">$250</button>
+          </div>
+          <button class="btn btn-primary" id="bj-deal" onclick="bjDeal()">Deal Hand</button>
+          <button class="btn" id="bj-hit" onclick="bjHit()" disabled>Hit</button>
+          <button class="btn" id="bj-stand" onclick="bjStand()" disabled>Stand</button>
+          <button class="btn" id="bj-double" onclick="bjDouble()" disabled>Double</button>
+        </div>
+      </div>
+
+      <!-- 2. VIDEO POKER -->
+      <div class="game-panel" id="panel-vp">
+        <div class="table-head">
+          <h2>🃏 Jacks or Better Video Poker</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Wager: <strong id="bet-disp-vp">$50</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-vp"></div>
+        <div class="rival-turn-strip" id="rival-turn-vp"></div>
+
+        <div class="cards-row" id="vp-cards"></div>
+        <div class="wager-visual-spot" id="wager-vis-vp"></div>
+        <div class="status-banner" id="vp-status">Click Deal to draw 5 cards — tap cards to HOLD!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('vp',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('vp',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('vp',100)">$100</button>
+            <button class="chip-btn chip-250" onclick="setTableBet('vp',250)">$250</button>
+          </div>
+          <button class="btn btn-primary" id="vp-btn" onclick="vpAction()">Deal</button>
+        </div>
+      </div>
+
+      <!-- 3. ROULETTE -->
+      <div class="game-panel" id="panel-rl">
+        <div class="table-head">
+          <h2>🎡 1924 European Roulette Table</h2>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:11px; color:var(--muted);">Chip: <strong id="bet-disp-rl">$50</strong> · Last: <strong id="rl-last-win">—</strong></span>
+            <button class="btn" onclick="clearRouletteBets()">Clear Felt</button>
+          </div>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-rl"></div>
+        <div class="rival-turn-strip" id="rival-turn-rl"></div>
+
+        <div class="rl-felt-board">
+          <div class="rl-table-main">
+            <div class="rl-zero-cell" data-spot="num_0" onclick="placeRouletteBet('num_0')">
+              <span class="rl-spot-badge" id="rl-badge-num_0" style="display:none;"></span>0
+            </div>
+            <div class="rl-numbers-grid" id="rl-numbers-grid"></div>
+            <div class="rl-cols-stack">
+              <div class="rl-col-cell" data-spot="col3" onclick="placeRouletteBet('col3')"><span class="rl-spot-badge" id="rl-badge-col3" style="display:none;"></span>2:1</div>
+              <div class="rl-col-cell" data-spot="col2" onclick="placeRouletteBet('col2')"><span class="rl-spot-badge" id="rl-badge-col2" style="display:none;"></span>2:1</div>
+              <div class="rl-col-cell" data-spot="col1" onclick="placeRouletteBet('col1')"><span class="rl-spot-badge" id="rl-badge-col1" style="display:none;"></span>2:1</div>
+            </div>
+          </div>
+
+          <div class="rl-dozens-row">
+            <div class="rl-outside-cell" data-spot="dozen1" onclick="placeRouletteBet('dozen1')"><span class="rl-spot-badge" id="rl-badge-dozen1" style="display:none;"></span>1st 12 (2:1)</div>
+            <div class="rl-outside-cell" data-spot="dozen2" onclick="placeRouletteBet('dozen2')"><span class="rl-spot-badge" id="rl-badge-dozen2" style="display:none;"></span>2nd 12 (2:1)</div>
+            <div class="rl-outside-cell" data-spot="dozen3" onclick="placeRouletteBet('dozen3')"><span class="rl-spot-badge" id="rl-badge-dozen3" style="display:none;"></span>3rd 12 (2:1)</div>
+          </div>
+
+          <div class="rl-even-row">
+            <div class="rl-outside-cell" data-spot="low" onclick="placeRouletteBet('low')"><span class="rl-spot-badge" id="rl-badge-low" style="display:none;"></span>1–18</div>
+            <div class="rl-outside-cell" data-spot="even" onclick="placeRouletteBet('even')"><span class="rl-spot-badge" id="rl-badge-even" style="display:none;"></span>EVEN</div>
+            <div class="rl-outside-cell" style="background:#991b1b; color:#fff;" data-spot="red" onclick="placeRouletteBet('red')"><span class="rl-spot-badge" id="rl-badge-red" style="display:none;"></span>◆ RED</div>
+            <div class="rl-outside-cell" style="background:#18181b; color:#fff;" data-spot="black" onclick="placeRouletteBet('black')"><span class="rl-spot-badge" id="rl-badge-black" style="display:none;"></span>◆ BLACK</div>
+            <div class="rl-outside-cell" data-spot="odd" onclick="placeRouletteBet('odd')"><span class="rl-spot-badge" id="rl-badge-odd" style="display:none;"></span>ODD</div>
+            <div class="rl-outside-cell" data-spot="high" onclick="placeRouletteBet('high')"><span class="rl-spot-badge" id="rl-badge-high" style="display:none;"></span>19–36</div>
+          </div>
+        </div>
+
+        <div class="status-banner" id="rl-status">Tap any number (35:1), dozen, or outside box on the felt, then click Spin Wheel!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('rl',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('rl',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('rl',100)">$100</button>
+            <button class="chip-btn chip-250" onclick="setTableBet('rl',250)">$250</button>
+          </div>
+          <button class="btn btn-primary" id="rl-spin-btn" onclick="spinRoulette()">🎡 Spin Wheel</button>
+        </div>
+      </div>
+
+      <!-- 4. TEXAS HOLD'EM -->
+      <div class="game-panel" id="panel-th">
+        <div class="table-head">
+          <h2>🤠 Heads-Up Texas Hold'em</h2>
+          <span style="font-size:11.5px; color:var(--brass-bright);">Pot: <strong id="th-pot">$0</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-th"></div>
+        <div class="rival-turn-strip" id="rival-turn-th"></div>
+
+        <div style="text-align:center; font-size:11px; color:var(--muted);">RIVAL HOLE CARDS</div>
+        <div class="cards-row" id="th-r-cards"></div>
+
+        <div style="text-align:center; font-size:11px; color:var(--muted);">COMMUNITY BOARD</div>
+        <div class="cards-row" id="th-b-cards"></div>
+
+        <div class="wager-visual-spot" id="wager-vis-th"></div>
+
+        <div style="text-align:center; font-size:11px; color:var(--muted);">YOUR HOLE CARDS</div>
+        <div class="cards-row" id="th-p-cards"></div>
+
+        <div class="status-banner" id="th-status">Post the $50 blind to play heads-up against your table rival!</div>
+        <div class="controls-bar">
+          <button class="btn btn-primary" id="th-deal" onclick="thDeal()">Deal ($50 Blind)</button>
+          <button class="btn" id="th-check" onclick="thAction('check')" disabled>Check / Call</button>
+          <button class="btn" id="th-bet50" onclick="thAction('bet50')" disabled>Bet $50</button>
+          <button class="btn" id="th-bet100" onclick="thAction('bet100')" disabled>Raise $100</button>
+          <button class="btn btn-danger" id="th-fold" onclick="thFold()" disabled>Fold</button>
+        </div>
+      </div>
+
+      <!-- 5. BACCARAT -->
+      <div class="game-panel" id="panel-bc">
+        <div class="table-head">
+          <h2>👑 Punto Banco Baccarat</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Wager: <strong id="bet-disp-bc">$50</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-bc"></div>
+        <div class="rival-turn-strip" id="rival-turn-bc"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <div style="text-align:center; font-size:11px; color:var(--muted);">PLAYER (PUNTO) <span id="bc-p-val"></span></div>
+            <div class="cards-row" id="bc-p-cards"></div>
+          </div>
+          <div>
+            <div style="text-align:center; font-size:11px; color:var(--muted);">BANKER (BANCO) <span id="bc-b-val"></span></div>
+            <div class="cards-row" id="bc-b-cards"></div>
+          </div>
+        </div>
+        <div class="wager-visual-spot" id="wager-vis-bc"></div>
+        <div class="status-banner" id="bc-status">Bet on Player, Banker, or Tie (8:1)!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('bc',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('bc',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('bc',100)">$100</button>
+            <button class="chip-btn chip-250" onclick="setTableBet('bc',250)">$250</button>
+          </div>
+          <button class="btn btn-primary" onclick="playBaccarat('player')">Bet Player</button>
+          <button class="btn btn-primary" onclick="playBaccarat('banker')">Bet Banker</button>
+          <button class="btn" onclick="playBaccarat('tie')">Bet Tie (8:1)</button>
+        </div>
+      </div>
+
+      <!-- 6. CRAPS -->
+      <div class="game-panel" id="panel-cr">
+        <div class="table-head">
+          <h2>🎲 Street Craps</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Point: <strong id="cr-point">OFF</strong> · Wager: <strong id="bet-disp-cr">$50</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-cr"></div>
+        <div class="rival-turn-strip" id="rival-turn-cr"></div>
+
+        <div class="dice-row">
+          <div class="die-face" id="cr-d1"></div>
+          <div class="die-face" id="cr-d2"></div>
+        </div>
+        <div class="wager-visual-spot" id="wager-vis-cr"></div>
+        <div class="status-banner" id="cr-status">Roll the dice on the Pass Line or Field!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('cr',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('cr',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('cr',100)">$100</button>
+            <button class="chip-btn chip-250" onclick="setTableBet('cr',250)">$250</button>
+          </div>
+          <button class="btn btn-primary" onclick="rollCraps('pass')">Roll Pass Line</button>
+          <button class="btn" onclick="rollCraps('field')">Roll Field (2,3,4,9,10,11,12)</button>
+        </div>
+      </div>
+
+      <!-- 7. THREE-CARD POKER -->
+      <div class="game-panel" id="panel-tp">
+        <div class="table-head">
+          <h2>♣ Three-Card Poker</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Ante: <strong id="bet-disp-tp">$50</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-tp"></div>
+        <div class="rival-turn-strip" id="rival-turn-tp"></div>
+
+        <div style="text-align:center; font-size:11px; color:var(--muted);">DEALER 3-CARD HAND</div>
+        <div class="cards-row" id="tp-d-cards"></div>
+        <div class="wager-visual-spot" id="wager-vis-tp"></div>
+        <div style="text-align:center; font-size:11px; color:var(--muted);">YOUR 3-CARD HAND</div>
+        <div class="cards-row" id="tp-p-cards"></div>
+        <div class="status-banner" id="tp-status">Post Ante to deal 3 cards!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('tp',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('tp',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('tp',100)">$100</button>
+          </div>
+          <button class="btn btn-primary" id="tp-deal" onclick="tpDeal()">Ante &amp; Deal</button>
+          <button class="btn" id="tp-play" onclick="tpPlay()" disabled>Play (1x Ante)</button>
+          <button class="btn btn-danger" id="tp-fold" onclick="tpFold()" disabled>Fold</button>
+        </div>
+      </div>
+
+      <!-- 8. SLOTS -->
+      <div class="game-panel" id="panel-sl">
+        <div class="table-head">
+          <h2>🎰 5-Cabinet Brass Slots</h2>
+          <select class="floor-select" id="sl-cab-select" onchange="changeSlotCabinet()">
+            <option value="0">🍒 Classic Liberty Bell</option>
+            <option value="1">⛽ Alamo Propane Deluxe</option>
+            <option value="2">👑 1924 Velvet Empress</option>
+            <option value="3">🛸 Area 51 Conspiracy</option>
+            <option value="4">💎 Diamond Vault High-Limit</option>
+          </select>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-sl"></div>
+        <div class="rival-turn-strip" id="rival-turn-sl"></div>
+
+        <div class="reels-row">
+          <div class="reel-cell" id="sl-r0">🍒</div>
+          <div class="reel-cell" id="sl-r1">🔔</div>
+          <div class="reel-cell" id="sl-r2">7️⃣</div>
+        </div>
+        <div class="wager-visual-spot" id="wager-vis-sl"></div>
+        <div class="status-banner" id="sl-status">Pull the brass lever — 3 matching icons pay big!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('sl',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('sl',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('sl',100)">$100</button>
+          </div>
+          <button class="btn btn-primary" id="sl-spin-btn" onclick="spinSlots()">Pull Lever</button>
+        </div>
+      </div>
+
+      <!-- 9. SIC BO -->
+      <div class="game-panel" id="panel-sb">
+        <div class="table-head">
+          <h2>🀄 Grand Hazard Sic Bo</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Wager: <strong id="bet-disp-sb">$50</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-sb"></div>
+        <div class="rival-turn-strip" id="rival-turn-sb"></div>
+
+        <div class="dice-row">
+          <div class="die-face" id="sb-d1"></div>
+          <div class="die-face" id="sb-d2"></div>
+          <div class="die-face" id="sb-d3"></div>
+        </div>
+        <div class="wager-visual-spot" id="wager-vis-sb"></div>
+        <div class="status-banner" id="sb-status">Call Small (4–10) or Big (11–17) before shaking the cage!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('sb',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('sb',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('sb',100)">$100</button>
+          </div>
+          <button class="btn btn-primary" onclick="rollSicBo('small')">Bet Small (4–10)</button>
+          <button class="btn btn-primary" onclick="rollSicBo('big')">Bet Big (11–17)</button>
+        </div>
+      </div>
+
+      <!-- 10. PARLOR WAR -->
+      <div class="game-panel" id="panel-wr">
+        <div class="table-head">
+          <h2>⚔️ High-Card Parlor War</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Wager: <strong id="bet-disp-wr">$50</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-wr"></div>
+        <div class="rival-turn-strip" id="rival-turn-wr"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div><div style="text-align:center; font-size:11px; color:var(--muted);">HOUSE CARD</div><div class="cards-row" id="wr-d-card"></div></div>
+          <div><div style="text-align:center; font-size:11px; color:var(--muted);">YOUR CARD</div><div class="cards-row" id="wr-p-card"></div></div>
+        </div>
+        <div class="wager-visual-spot" id="wager-vis-wr"></div>
+        <div class="status-banner" id="wr-status">Draw a higher card than the House!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('wr',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('wr',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('wr',100)">$100</button>
+          </div>
+          <button class="btn btn-primary" onclick="drawWar()">Draw Card</button>
+        </div>
+      </div>
+
+      <!-- 11. VELVET DOWNS HORSE RACING -->
+      <div class="game-panel" id="panel-hr">
+        <div class="table-head">
+          <h2>🏇 1924 Velvet Downs Derby</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Ticket Stake: <strong id="bet-disp-hr">$100</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-hr"></div>
+        <div class="rival-turn-strip" id="rival-turn-hr"></div>
+
+        <div id="hr-track"></div>
+        <div class="wager-visual-spot" id="wager-vis-hr"></div>
+        <div class="status-banner" id="hr-status">Select a thoroughbred below to sound the bugle!</div>
+        <div class="controls-bar" id="hr-controls"></div>
+      </div>
+
+      <!-- 12. 1924 BRASS PLINKO WALL -->
+      <div class="game-panel" id="panel-pk">
+        <div class="table-head">
+          <h2>📍 1924 Brass Plinko Wall</h2>
+          <select class="floor-select" id="pk-var-select" onchange="setPlinkoVariant(this.value)">
+            <option value="low">🛡️ Low-Volatility Parlor (0.8x–5x)</option>
+            <option value="classic" selected>📍 Classic 1924 Pegboard (0.2x–10x)</option>
+            <option value="bumpers">⚡ Speakeasy 2x Bumpers (Up to 30x)</option>
+            <option value="golden">👑 Golden Pachinko (Up to 50x)</option>
+            <option value="hazard">💀 Skull Alley Hazard (0x Traps + 25x)</option>
+            <option value="moonshot">🔥 100x Moonshot Chaos (9 Rows)</option>
+          </select>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-pk"></div>
+        <div class="rival-turn-strip" id="rival-turn-pk"></div>
+
+        <div class="plinko-wrap">
+          <canvas id="plinko-canvas" width="460" height="270"></canvas>
+          <div class="wager-visual-spot" id="wager-vis-pk"></div>
+        </div>
+        <div class="status-banner" id="pk-status">Drop a brass disc or fire a 5-ball volley!</div>
+        <div class="controls-bar">
+          <div class="chip-rack">
+            <button class="chip-btn chip-25" onclick="setTableBet('pk',25)">$25</button>
+            <button class="chip-btn chip-50" onclick="setTableBet('pk',50)">$50</button>
+            <button class="chip-btn chip-100" onclick="setTableBet('pk',100)">$100</button>
+            <button class="chip-btn chip-250" onclick="setTableBet('pk',250)">$250</button>
+          </div>
+          <button class="btn btn-primary" onclick="dropPlinko(1)">Drop Disc</button>
+          <button class="btn" onclick="dropPlinko(5)">🔥 5-Ball Volley</button>
+        </div>
+      </div>
+
+      <!-- 13. WHEEL OF FORTUNE GAME SHOW -->
+      <div class="game-panel" id="panel-wf">
+        <div class="table-head">
+          <h2>🎡 1924 Velvet Wheel of Fortune</h2>
+          <span style="font-size:12px; color:var(--brass-bright);">Round Pot: <strong id="wf-pot">$0</strong> · Spin Value: <strong id="wf-wedge">$500</strong></span>
+        </div>
+        <div class="outbet-bar" id="outbet-bar-wf"></div>
+        <div class="rival-turn-strip" id="rival-turn-wf"></div>
+
+        <div style="text-align:center; font-size:11px; color:var(--brass-bright); text-transform:uppercase; letter-spacing:1px;" id="wf-category">CATEGORY: SPEAKEASY CLASSICS</div>
+        <div class="wf-board" id="wf-board"></div>
+        <div class="wf-keyboard" id="wf-keyboard"></div>
+
+        <div class="status-banner" id="wf-status">Spin the Wheel ($50) to set a dollar value, then pick a consonant!</div>
+        <div class="controls-bar">
+          <button class="btn btn-primary" id="wf-spin-btn" onclick="wfSpinWheel()">🎡 Spin Wheel ($50)</button>
+          <button class="btn" id="wf-vowel-btn" onclick="wfBuyVowel()">Buy Vowel ($250)</button>
+          <input id="wf-solve-input" placeholder="Type full phrase to solve..." style="background:#140c08;color:var(--ivory);border:1px solid var(--brass);border-radius:5px;padding:6px 8px;font-family:inherit;font-size:12px;" />
+          <button class="btn btn-primary" onclick="wfSolvePuzzle()">Solve (+$1,000)</button>
+          <button class="btn" onclick="wfNewPuzzle()">New Puzzle</button>
+        </div>
+      </div>
+
+      <!-- 14. 1924 SPEAKEASY BAR -->
+      <div class="game-panel" id="panel-bar">
+        <div class="table-head">
+          <h2>🍸 1924 Velvet Speakeasy Bar</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Buying rounds boosts Booth Rowdiness &amp; Comp Tickets!</span>
+        </div>
+
+        <div class="bar-stage">
+          <div class="bar-glass-pedestal">
+            <div class="cocktail-vessel" id="bar-vessel">
+              <div class="cocktail-cup" id="bar-cup">
+                <div class="cocktail-liquid" id="bar-liquid"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="shaker-icon" id="bar-shaker">🍸</span>
+                <strong style="color:var(--brass-bright); font-size:13.5px;" id="bar-status-title">Brass Rail Counter · Glass Empty</strong>
+              </div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:3px;" id="bar-status-sub">Order a 1924 cocktail below to watch the bartender mix &amp; pour!</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn btn-primary" onclick="sipDrink()">🥂 Take a Sip</button>
+            <button class="btn" onclick="toastBooth()">🍻 Clink &amp; Toast</button>
+          </div>
+        </div>
+
+        <div class="bar-grid" id="bar-menu-grid"></div>
+      </div>
+
+      <!-- 15. PRIZE CAGE -->
+      <div class="game-panel" id="panel-prize">
+        <div class="table-head">
+          <h2>🏆 1924 Prize Cage &amp; 200-Relic Vault</h2>
+          <span style="font-size:11.5px; color:var(--brass-bright);">Collection: <strong id="prize-progress-count">0 / 200 Relics</strong></span>
+        </div>
+        <div class="prize-toolbar">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <select class="floor-select" id="prize-cat-filter" onchange="renderPrizeCage()" style="font-size:11.5px; padding:4px 8px;">
+              <option value="ALL">All 200 Vault Relics</option>
+              <option value="Spirits &amp; Smoke">🥃 Spirits &amp; Smoke (1–40)</option>
+              <option value="Pocket &amp; Timepiece">⌚ Pocket &amp; Timepieces (41–80)</option>
+              <option value="Art Deco &amp; Jazz">🎷 Art Deco &amp; Jazz (81–120)</option>
+              <option value="High-Roller Curios">💎 High-Roller Curios (121–160)</option>
+              <option value="VIP Deeds &amp; Keys">🗝️ VIP Deeds &amp; Keys (161–200)</option>
+            </select>
+            <input id="prize-search-input" oninput="renderPrizeCage()" placeholder="Search 200 relics..." style="background:#140c08;color:var(--ivory);border:1px solid var(--brass);border-radius:5px;padding:4px 8px;font-family:inherit;font-size:11.5px;" />
+          </div>
+          <label style="font-size:11px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="prize-affordable-only" onchange="renderPrizeCage()" /> Affordable Only
+          </label>
+        </div>
+        <div class="prize-grid" id="prize-cage-grid"></div>
+      </div>
+
+      <!-- 16. WALL OF FAME & SECRET WALL OF SHAME -->
+      <div class="game-panel" id="panel-wall">
+        <div class="table-head">
+          <h2>🏛️ The Velvet Parlor Ledger Walls</h2>
+          <span style="font-size:11.5px; color:var(--muted);">Immortalizing the Parlor's Top Drinkers &amp; Heaviest ATM Borrowers</span>
+        </div>
+
+        <div class="walls-split">
+          <div class="wall-board">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(201,162,75,0.35); padding-bottom:6px;">
+              <strong style="color:var(--brass-bright); font-size:13.5px; text-transform:uppercase;">🏆 Wall of Fame · Top 3 Drinkers</strong>
+              <span style="font-size:10.5px; color:var(--muted);">Custom Usernames Only</span>
+            </div>
+            <div id="fame-eligibility-note" style="font-size:11px; color:var(--muted); margin-top:6px;"></div>
+            <div id="wall-of-fame-list"></div>
+          </div>
+
+          <div class="wall-board shame-board">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(239,68,68,0.35); padding-bottom:6px;">
+              <strong style="color:#f87171; font-size:13.5px; text-transform:uppercase;">🫣 Wall of Shame · Top 3 ATM Withdrawers</strong>
+              <span style="font-size:10.5px; color:#fca5a5;">House Ledger</span>
+            </div>
+            <div style="font-size:11px; color:#fca5a5; margin-top:6px;">The pit boss quietly logs every Safe-Deposit Marker drawn at the cage...</div>
+            <div id="wall-of-shame-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CENTER-SCREEN WHEEL POPUP OVERLAY (ROULETTE & WHEEL OF FORTUNE) -->
+<div class="wheel-popup-overlay" id="wheel-popup-overlay">
+  <div class="wheel-popup-card">
+    <div class="wheel-popup-title" id="wheel-popup-title">🎡 Spinning the Brass Wheel...</div>
+    <canvas id="wheel-popup-canvas" width="330" height="330" style="max-width:100%; border-radius:50%;"></canvas>
+    <div class="wheel-popup-readout" id="wheel-popup-readout">Good luck!</div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+1. SOUND ENGINE, STATE & PORTRAIT GENERATOR
+     ========================================================= */
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playTone(freq, type = 'sine', dur = 0.12, vol = 0.07) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  const sfx = {
+    card: () => playTone(430, 'triangle', 0.06, 0.06),
+    chip: () => playTone(880, 'sine', 0.07, 0.06),
+    click: () => playTone(640, 'sine', 0.05, 0.05),
+    win: () => { playTone(523, 'triangle', 0.12); setTimeout(() => playTone(659, 'triangle', 0.12), 85); setTimeout(() => playTone(784, 'triangle', 0.18), 170); },
+    lose: () => { playTone(230, 'sawtooth', 0.14, 0.05); setTimeout(() => playTone(180, 'sawtooth', 0.2, 0.05), 110); },
+    barBell: () => { playTone(987, 'sine', 0.3, 0.1); setTimeout(() => playTone(1318, 'sine', 0.4, 0.1), 100); }
+  };
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+  }
+
+  let chips = 1500;
+  let compTickets = 0;
+  let totalBustOuts = 0;
+  let boothRowdiness = 0;
+  let activeTableGame = 'bj';
+  let unlockedPrizes = new Set();
+  let currentDrink = null; // { name, sips }
+  let playerDrinksOrdered = 0;
+  let playerAtmWithdrawn = 0;
+  let hasCustomUsername = false;
+
+  const ALL_TABLES = ['bj', 'vp', 'rl', 'th', 'bc', 'cr', 'tp', 'sl', 'sb', 'wr', 'hr', 'pk', 'wf'];
+  const bets = { bj: 50, vp: 50, rl: 50, th: 50, bc: 50, cr: 50, tp: 50, sl: 50, sb: 50, wr: 50, hr: 100, pk: 50, wf: 50 };
+  const tableRivalSeatIdx = { bj: 0, vp: 1, rl: 2, th: 3, bc: 4, cr: 0, tp: 1, sl: 2, sb: 3, wr: 4, hr: 0, pk: 1, wf: 2 };
+
+  const playerProfile = {
+    name: 'Ace High-Roller',
+    role: '1924 Velvet Parlor VIP',
+    appearance: { bg: '#14532d', skin: '#e6b38a', hairStyle: 'pomp', hairColor: '#1b1410', hat: 'fedora', glasses: 'none', facial: 'stache', tie: '#b45309' }
+  };
+
+  function renderPortraitSVG(cfg) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="32" fill="${cfg.bg || '#2c1d13'}"/>
+      <path d="M12 64 C14 47, 50 47, 52 64 Z" fill="${cfg.tie || '#991b1b'}"/>
+      <polygon points="32,48 27,54 32,52 37,54" fill="#f5efe0"/>
+      ${cfg.facial === 'pearls' ? `<path d="M22 49 Q32 56 42 49" stroke="#f5efe0" stroke-width="2.2" stroke-dasharray="2,2" fill="none"/>` : ''}
+      <circle cx="32" cy="30" r="14" fill="${cfg.skin || '#e6b38a'}"/>
+      ${cfg.hairStyle === 'pomp' ? `<path d="M18 26 Q32 9 46 26 Q42 16 22 18 Z" fill="${cfg.hairColor || '#3d2618'}"/>` : ''}
+      ${cfg.hairStyle === 'crop' ? `<path d="M18 25 Q32 14 46 25 L46 21 Q32 11 18 21 Z" fill="${cfg.hairColor || '#3d2618'}"/>` : ''}
+      ${cfg.hairStyle === 'waves' ? `<path d="M17 29 Q18 13 32 13 Q46 13 47 29 Q43 21 32 21 Q21 21 17 29 Z" fill="${cfg.hairColor || '#3d2618'}"/>` : ''}
+      ${cfg.hairStyle === 'bob' ? `<path d="M16 34 Q17 12 32 12 Q47 12 48 34 L44 34 Q43 19 32 19 Q21 19 20 34 Z" fill="${cfg.hairColor || '#3d2618'}"/>` : ''}
+      ${cfg.hat === 'fedora' ? `<ellipse cx="32" cy="18" rx="20" ry="4" fill="#3a2a20"/><path d="M20 18 L23 9 L41 9 L44 18 Z" fill="#4e382b"/>` : ''}
+      ${cfg.hat === 'boater' ? `<ellipse cx="32" cy="18" rx="21" ry="4" fill="#e6c36a"/><rect x="21" y="10" width="22" height="8" fill="#f5efe0"/>` : ''}
+      ${cfg.hat === 'tophat' ? `<ellipse cx="32" cy="18" rx="19" ry="3.5" fill="#18120e"/><rect x="22" y="5" width="20" height="13" fill="#261d17"/><rect x="22" y="15" width="20" height="3" fill="#c9a24b"/>` : ''}
+      ${cfg.hat === 'cloche' ? `<path d="M17 22 Q18 9 32 9 Q46 9 47 22 Z" fill="#991b1b"/><rect x="18" y="19" width="28" height="3" fill="#e6c36a"/>` : ''}
+      ${cfg.hat === 'newsboy' ? `<path d="M18 19 Q32 10 46 19 Z" fill="#57534e"/><ellipse cx="34" cy="20" rx="14" ry="2.5" fill="#292524"/>` : ''}
+      <circle cx="27" cy="29" r="2" fill="#18120e"/>
+      <circle cx="37" cy="29" r="2" fill="#18120e"/>
+      ${cfg.glasses === 'wire' ? `<circle cx="27" cy="29" r="4.5" fill="none" stroke="#d4af37" stroke-width="1.2"/><circle cx="37" cy="29" r="4.5" fill="none" stroke="#d4af37" stroke-width="1.2"/><line x1="31.5" y1="29" x2="32.5" y2="29" stroke="#d4af37" stroke-width="1.2"/>` : ''}
+      ${cfg.glasses === 'shades' ? `<rect x="22" y="26" width="9" height="5" rx="1.5" fill="#111"/><rect x="33" y="26" width="9" height="5" rx="1.5" fill="#111"/>` : ''}
+      ${cfg.glasses === 'monocle' ? `<circle cx="37" cy="29" r="4.8" fill="none" stroke="#e6c36a" stroke-width="1.4"/><line x1="41.5" y1="31" x2="44" y2="42" stroke="#e6c36a" stroke-width="0.9"/>` : ''}
+      ${cfg.facial === 'stache' ? `<path d="M25 36 Q32 33 39 36" stroke="#2c1b12" stroke-width="2.4" fill="none"/>` : ''}
+      ${cfg.facial === 'beard' ? `<path d="M20 33 Q32 47 44 33 Q38 43 26 43 Z" fill="#2c1b12"/>` : ''}
+      <path d="M28 39 Q32 42 36 39" stroke="#5a2d1c" stroke-width="1.5" fill="none"/>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  playerProfile.avatar = renderPortraitSVG(playerProfile.appearance);
+
+  /* =========================================================
+2. RANDOMIZED REGULARS, OUT-BETTING & BUST-OUT ENGINE
+     ========================================================= */
+  const FIRST_NAMES = ['Hank', 'Dale', 'Boomhauer', 'Bill', 'Nancy', 'Vinnie', 'Peggy', 'Rocco', 'Jules', 'Monty', 'Clara', 'Duke', 'Sal', 'Mabel', 'Buster'];
+  const PARLOR_ROLES = ['Propane Regular', 'Conspiracy Ace', 'Smooth Roller', 'Dockside Bookie', '1924 Jazz Singer', 'Velvet Enforcer', 'Riverboat Shark', 'Railroad Baron', 'High-Stakes Flapper', 'Paddock Tout'];
+
+  function randomAppearance() {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    return {
+      bg: pick(['#2c1d13', '#14532d', '#7f1d1d', '#1e3a8a', '#78350f']),
+      skin: pick(['#f5d0b5', '#e6b38a', '#c68656', '#8d5524']),
+      hairStyle: pick(['pomp', 'crop', 'waves', 'bob', 'bald']),
+      hairColor: pick(['#1b1410', '#3d2618', '#8c4a27', '#d4a84f', '#9ca3af']),
+      hat: pick(['none', 'fedora', 'boater', 'tophat', 'cloche', 'newsboy']),
+      glasses: pick(['none', 'wire', 'shades', 'monocle']),
+      facial: pick(['none', 'stache', 'beard', 'pearls']),
+      tie: pick(['#991b1b', '#1d4ed8', '#15803d', '#6b21a8', '#b45309'])
+    };
+  }
+
+  const NPCS = [];
+
+  function createRandomRegular(idx, minStack = 850) {
+    const used = new Set(NPCS.map(n => n.name));
+    const pool = FIRST_NAMES.filter(n => !used.has(n));
+    const name = pool.length ? pool[Math.floor(Math.random() * pool.length)] : `Regular #${idx + 1}`;
+    const role = PARLOR_ROLES[Math.floor(Math.random() * PARLOR_ROLES.length)];
+    const stack = Math.round((minStack + Math.random() * 650) / 50) * 50;
+    const app = randomAppearance();
+    return {
+      id: `seat-${idx}`,
+      name,
+      role,
+      stack,
+      appearance: app,
+      avatar: renderPortraitSVG(app)
+    };
+  }
+
+  function randomizeAllRegulars() {
+    NPCS.length = 0;
+    for (let i = 0; i < 5; i++) NPCS.push(createRandomRegular(i, 900));
+    renderAllUI();
+    speakRegular(0, 'idle');
+  }
+
+  function getTableRival(gameKey = activeTableGame) {
+    const idx = tableRivalSeatIdx[gameKey] ?? 0;
+    return NPCS[idx % NPCS.length] || NPCS[0];
+  }
+
+  function cycleTableRival(gameKey = activeTableGame) {
+    sfx.click();
+    tableRivalSeatIdx[gameKey] = ((tableRivalSeatIdx[gameKey] ?? 0) + 1) % NPCS.length;
+    renderAllOutbetBars();
+    renderAllRivalTurnStrips();
+  }
+
+  function getRivalTargetBet(rival) {
+    return Math.max(50, Math.min(250, Math.round((rival.stack * 0.08) / 25) * 25));
+  }
+
+  function renderAllOutbetBars() {
+    ALL_TABLES.forEach(g => {
+      const bar = document.getElementById(`outbet-bar-${g}`);
+      if (!bar) return;
+      const rival = getTableRival(g);
+      const myBet = bets[g] || 50;
+      const targetBet = getRivalTargetBet(rival);
+      const isOutbetting = myBet >= targetBet;
+      bar.innerHTML = `
+        <div class="matchup-portraits">
+          <img src="${playerProfile.avatar}" alt="You" />
+          <strong>You ($${myBet})</strong>
+          <span style="color:var(--muted);">vs</span>
+          <img src="${rival.avatar}" alt="${rival.name}" />
+          <strong style="color:var(--brass-bright);">${rival.name} ($${(rival.stack || 0).toLocaleString()})</strong>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="outbet-badge ${isOutbetting ? 'hot' : ''}">
+            ${isOutbetting ? `🔥 OUT-BETTING (${myBet} ≥ ${targetBet}) · 2x Drain` : `Target Bet: $${targetBet} for 2x Drain`}
+          </span>
+          <button class="btn" style="padding:3px 7px; font-size:10px;" onclick="cycleTableRival('${g}')">Switch Rival ↻</button>
+        </div>
+      `;
+    });
+  }
+
+  function applyRivalOutbetSwing(playerNetDelta, wagerUsed, gameKey = activeTableGame) {
+    const rival = getTableRival(gameKey);
+    if (!rival) return;
+    const targetBet = getRivalTargetBet(rival);
+    const mult = wagerUsed >= targetBet ? 2 : 1;
+
+    if (playerNetDelta > 0) {
+      const drain = Math.max(75, Math.round(playerNetDelta * mult));
+      rival.stack = Math.max(0, rival.stack - drain);
+      if (rival.stack <= 0) {
+        totalBustOuts++;
+        compTickets += 15;
+        sfx.barBell();
+        triggerCoinShower();
+        const bustedName = rival.name;
+        const seatIdx = NPCS.indexOf(rival);
+        document.getElementById('banter-avatar').src = rival.avatar;
+        document.getElementById('banter-speaker').textContent = `💀 ${bustedName} BUSTED OUT! (+🎟️ 15 Bonus Tickets)`;
+        document.getElementById('banter-quote').textContent = `"You cleaned out my entire stack! Somebody fresh take my seat!"`;
+        const nextMin = Math.max(1000, Math.round(chips * 0.75));
+        NPCS[seatIdx] = createRandomRegular(seatIdx, nextMin);
+        renderAllUI();
+        return;
+      }
+    } else if (playerNetDelta < 0) {
+      rival.stack += Math.max(50, Math.round(Math.abs(playerNetDelta) * 0.85));
+    }
+    renderAllUI();
+  }
+
+  function adjustRowdiness(delta) {
+    boothRowdiness = Math.max(-100, Math.min(100, boothRowdiness + delta));
+    document.getElementById('vibe-fill').style.width = `${(boothRowdiness + 100) / 2}%`;
+    document.getElementById('vibe-label').textContent =
+      boothRowdiness >= 35 ? '🔥 Rowdy' : (boothRowdiness <= -35 ? '😈 Heckling' : '😐 Calm');
+  }
+
+  function speakRegular(idx, mood = 'idle') {
+    const npc = NPCS[idx % NPCS.length];
+    if (!npc) return;
+    const quotes = {
+      idle: [`I brought $${npc.stack.toLocaleString()} to the felt—let's see if you can out-bet me!`, `Keep your eye on the dealer's shoe and your stack high.`],
+      win: [`Whoa! Out-betting me like that is draining my stack fast!`, `Somebody cool off this high-roller before we're all busted!`],
+      lose: [`Haha! Those chips look much better in my pile—maybe cool off at the Speakeasy Bar!`, `You're gonna have to bet bolder than that to bust me out!`],
+      bar: [`Bartender! Pour a fresh 1924 Velvet Fizz for the table—the regulars are thirsty!`, `Nothing sharpens your luck like a round from the Speakeasy Bar!`]
+    };
+    const pool = quotes[mood] || quotes.idle;
+    document.getElementById('banter-avatar').src = npc.avatar;
+    document.getElementById('banter-speaker').textContent = `${npc.name} · ${npc.role}`;
+    document.getElementById('banter-quote').textContent = `"${pool[Math.floor(Math.random() * pool.length)]}"`;
+    renderRegulars(idx);
+  }
+
+  function triggerRandomBanter(mood = 'idle') {
+    if (mood === 'win') adjustRowdiness(18);
+    if (mood === 'lose') adjustRowdiness(-18);
+    speakRegular(Math.floor(Math.random() * NPCS.length), mood);
+  }
+
+  function renderRegulars(activeIdx = -1) {
+    const grid = document.getElementById('regulars-grid');
+    if (!grid) return;
+    grid.innerHTML = NPCS.map((n, i) => {
+      const outscored = chips > n.stack;
+      return `<div class="npc-seat ${activeIdx === i ? 'speaking' : ''} ${n.stack <= 0 ? 'busted-out' : ''}" onclick="speakRegular(${i}, 'idle')">
+        <img src="${n.avatar}" alt="${n.name}" />
+        <div style="min-width:0;">
+          <div style="font-size:11px; font-weight:bold; color:var(--ivory); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${n.name} ${outscored ? '👑' : ''}</div>
+          <div style="font-size:10px; color:${n.stack <= 350 ? '#f87171' : '#4ade80'}; font-weight:bold;">$${n.stack.toLocaleString()}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* =========================================================
+3. LIVE RIVAL TURN ENGINE ACROSS ALL 13 GAMES
+     ========================================================= */
+  const rivalTurnState = {
+    bj: { status: 'Waiting for your deal...', badge: 'READY', mood: '', visual: '<span style="font-size:11px;color:var(--muted);">Side-hand seat open</span>' },
+    vp: { status: 'Ready to draw 5 cards alongside you...', badge: 'READY', mood: '', visual: '<span style="font-size:11px;color:var(--muted);">Neighboring terminal</span>' },
+    rl: { status: 'Holding purple chips for the layout...', badge: 'READY', mood: '', visual: '<span style="font-size:11px;color:var(--muted);">Watching wheel</span>' },
+    th: { status: 'Posting $50 blind across the felt...', badge: 'BLIND $50', mood: '', visual: '<div class="rival-stage-card back"></div><div class="rival-stage-card back"></div>' },
+    bc: { status: 'Watching the shoe for Punto/Banco...', badge: 'READY', mood: '', visual: '<span style="font-size:11px;color:var(--muted);">No bet yet</span>' },
+    cr: { status: 'Ready to lay a Pass Line chip...', badge: 'READY', mood: '', visual: '<span style="font-size:18px;">🎲</span>' },
+    tp: { status: 'Ready to ante up 3 cards...', badge: 'READY', mood: '', visual: '<span style="font-size:11px;color:var(--muted);">Waiting for ante</span>' },
+    sl: { status: 'Standing by at neighboring brass cabinet...', badge: 'IDLE', mood: '', visual: '<div class="rival-stage-reel">🔔</div><div class="rival-stage-reel">7️⃣</div><div class="rival-stage-reel">🍒</div>' },
+    sb: { status: 'Ready to call Big or Small...', badge: 'READY', mood: '', visual: '<span style="font-size:18px;">🀄</span>' },
+    wr: { status: 'Shuffling their high-card cut...', badge: 'READY', mood: '', visual: '<div class="rival-stage-card back"></div>' },
+    hr: { status: 'Studying the paddock racing form...', badge: 'PADDOCK', mood: '', visual: '<span style="font-size:18px;">🏇</span>' },
+    pk: { status: 'Holding a purple disc at the top rail...', badge: 'READY', mood: '', visual: '<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#a855f7;border:1.5px solid #fff;"></span>' },
+    wf: { status: 'Standing at the contestant podium...', badge: 'ON DECK', mood: '', visual: '<span style="font-size:18px;">🎡</span>' }
+  };
+
+  function stageCardsHTML(cards, hidden = false) {
+    if (!cards || !cards.length) return '';
+    return cards.map(c => {
+      if (hidden) return `<div class="rival-stage-card back"></div>`;
+      const isRed = c.suit === '♥' || c.suit === '♦';
+      return `<div class="rival-stage-card ${isRed ? 'red' : ''}"><div>${c.rank}</div><div>${c.suit}</div></div>`;
+    }).join('');
+  }
+
+  function setRivalTurn(gameKey, statusText, opts = {}) {
+    rivalTurnState[gameKey] = {
+      status: statusText,
+      badge: opts.badge || 'ACTION',
+      mood: opts.mood || '',
+      visual: opts.visual || ''
+    };
+    renderAllRivalTurnStrips();
+  }
+
+  function renderAllRivalTurnStrips() {
+    ALL_TABLES.forEach(g => {
+      const el = document.getElementById(`rival-turn-${g}`);
+      if (!el) return;
+      const rival = getTableRival(g);
+      const st = rivalTurnState[g] || { status: 'Ready for action', badge: 'READY', mood: '', visual: '' };
+      el.className = `rival-turn-strip ${st.mood === 'win' ? 'turn-win' : (st.mood === 'lose' ? 'turn-lose' : '')}`;
+      el.innerHTML = `
+        <div class="rival-seat-left">
+          <img class="rival-seat-portrait" src="${rival.avatar}" alt="${rival.name}" />
+          <div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="color:var(--brass-bright); font-size:12px; text-transform:uppercase;">${rival.name}'s Seat</strong>
+              <span class="rival-action-pill ${st.mood}">${st.badge}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--ivory); margin-top:2px;">${st.status}</div>
+          </div>
+        </div>
+        <div class="rival-stage-visual">${st.visual || `<span style="font-size:11px;color:var(--muted);">Stack: $${(rival.stack || 0).toLocaleString()}</span>`}</div>
+      `;
+    });
+  }
+
+  /* =========================================================
+4. HUD, NAVIGATION, VISUAL WAGER TOKENS & STUDIO
+     ========================================================= */
+  function updateHUD() {
+    document.getElementById('hud-chips').textContent = `$${chips.toLocaleString()}`;
+    document.getElementById('hud-tickets').textContent = `🎟️ ${compTickets}`;
+    document.getElementById('hud-bustouts').textContent = `💀 ${totalBustOuts}`;
+    document.getElementById('hud-player-avatar').src = playerProfile.avatar;
+    document.getElementById('hud-player-name').textContent = playerProfile.name;
+    document.getElementById('hud-player-title').textContent = `${playerProfile.role} · Edit Look`;
+    document.getElementById('hud-drink').textContent = currentDrink ? `${currentDrink.name} (${currentDrink.sips} sips)` : 'Empty';
+  }
+
+  function updateChips(delta) {
+    chips = Math.max(0, Math.round(chips + delta));
+    updateHUD();
+  }
+
+  function awardTableWin(payout, wagerUsed, gameKey = activeTableGame) {
+    updateChips(payout);
+    const net = Math.max(0, payout - wagerUsed);
+    const tix = Math.max(1, Math.floor(net / 25));
+    compTickets += tix;
+    applyRivalOutbetSwing(net, wagerUsed, gameKey);
+    updateHUD();
+    return tix;
+  }
+
+  function recordTableLoss(wagerUsed, gameKey = activeTableGame) {
+    applyRivalOutbetSwing(-wagerUsed, wagerUsed, gameKey);
+    updateHUD();
+  }
+
+  function rebuyChips() {
+    chips += 500;
+    playerAtmWithdrawn += 500;
+    sfx.chip();
+    updateHUD();
+    renderWalls();
+    triggerRandomBanter('lose');
+  }
+
+  function setTableBet(gameKey, amt) {
+    bets[gameKey] = amt;
+    const disp = document.getElementById(`bet-disp-${gameKey}`);
+    if (disp) disp.textContent = `$${amt}`;
+    sfx.chip();
+    renderAllOutbetBars();
+    renderAllWagerVisuals();
+  }
+
+  function renderChipPileHTML(amount) {
+    const color = amount >= 250 ? '#6b21a8' : (amount >= 100 ? '#991b1b' : (amount >= 50 ? '#1d4ed8' : '#166534'));
+    const count = Math.min(5, Math.max(1, Math.floor(amount / 50) + 1));
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      html += `<span class="felt-chip" style="background:${color}; margin-left:${i === 0 ? 0 : -14}px;">$${amount}</span>`;
+    }
+    return html + `<span style="font-size:11px; color:var(--brass-bright); font-weight:bold;">Active Stake: $${amount}</span>`;
+  }
+
+  function renderAllWagerVisuals() {
+    ['bj', 'vp', 'bc', 'cr', 'tp', 'sb', 'wr'].forEach(g => {
+      const el = document.getElementById(`wager-vis-${g}`);
+      if (el) el.innerHTML = renderChipPileHTML(bets[g]);
+    });
+    const thVis = document.getElementById('wager-vis-th');
+    if (thVis) thVis.innerHTML = renderChipPileHTML(thPot || 50);
+    const slVis = document.getElementById('wager-vis-sl');
+    if (slVis) slVis.innerHTML = `<span style="font-size:18px;">🪙🪙🪙</span><span style="font-size:11px; color:var(--brass-bright); font-weight:bold;">Brass Coin Drop: $${bets.sl}</span>`;
+    const hrVis = document.getElementById('wager-vis-hr');
+    if (hrVis) hrVis.innerHTML = `<span style="background:#fdfbf7; color:#140d08; border:1px dashed #140d08; padding:3px 10px; border-radius:4px; font-size:11px; font-weight:bold;">🎟️ 1924 PARI-MUTUEL TICKET · $${bets.hr} WIN</span>`;
+    const pkVis = document.getElementById('wager-vis-pk');
+    if (pkVis) {
+      const ballColor = bets.pk >= 250 ? '#38bdf8' : (bets.pk >= 100 ? '#ef4444' : (bets.pk >= 50 ? '#eab308' : '#94a3b8'));
+      pkVis.innerHTML = `<span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:${ballColor}; border:2px solid #fff;"></span><span style="font-size:11px; color:var(--brass-bright); font-weight:bold;">Loaded Ball Value: $${bets.pk}</span>`;
+    }
+  }
+
+  function switchGame(gameKey) {
+    activeTableGame = gameKey;
+    document.getElementById('floor-select').value = gameKey;
+    document.querySelectorAll('.qtab').forEach(b => b.classList.toggle('active', b.dataset.game === gameKey));
+    document.querySelectorAll('.game-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${gameKey}`));
+    sfx.click();
+    renderAllOutbetBars();
+    renderAllRivalTurnStrips();
+    renderAllWagerVisuals();
+    if (gameKey === 'pk') drawPlinkoBoard();
+    if (gameKey === 'wall') renderWalls();
+  }
+
+  function toggleDrawer(id) {
+    const target = document.getElementById(id);
+    const wasHidden = target.classList.contains('hidden');
+    document.querySelectorAll('.drawer-panel').forEach(d => d.classList.add('hidden'));
+    if (wasHidden) {
+      target.classList.remove('hidden');
+      if (id === 'avatar-drawer') loadStudioTarget();
+    }
+  }
+
+  function buildFloorMap() {
+    const rooms = [
+      ['bj', '♠ Velvet Blackjack', '3:2 Payouts · Rival Side-Hand'],
+      ['vp', '🃏 Video Poker', 'Jacks or Better · 5-Card Draw'],
+      ['rl', '🎡 3D Brass Roulette', 'Live Felt Chips & Rival Bets'],
+      ['th', '🤠 Texas Hold\'em', 'Heads-Up No-Limit Showdown'],
+      ['bc', '👑 Punto Banco Baccarat', 'Player, Banker & 8:1 Tie'],
+      ['cr', '🎲 Street Craps', 'Pass Line & Field Dice'],
+      ['tp', '♣ Three-Card Poker', 'Ante & Play vs Dealer'],
+      ['sl', '🎰 5-Cabinet Brass Slots', '5 Themes · Neighbor Rival'],
+      ['sb', '🀄 Grand Hazard Sic Bo', '3-Dice Big & Small Cage'],
+      ['wr', '⚔️ High-Card Parlor War', 'Sudden-Death High Card'],
+      ['hr', '🏇 1924 Velvet Downs', '4 Thoroughbreds · Live Odds'],
+      ['pk', '📍 1924 Brass Plinko Wall', '6 Difficulty Modes + Bumpers'],
+      ['wf', '🎡 1924 Wheel of Fortune', 'TV Game Show Puzzle & Wheel'],
+      ['bar', '🍸 1924 Speakeasy Bar', '2-Sip Cocktails & Booth Rounds'],
+      ['wall', '🏛️ Wall of Fame & Shame', 'Top Drinkers & House Ledger'],
+      ['prize', '🏆 Prize Cage & Relics', 'Redeem Comp Tickets']
+    ];
+    document.getElementById('map-rooms-grid').innerHTML = rooms.map(([k, title, sub]) =>
+      `<button class="map-room" onclick="switchGame('${k}'); toggleDrawer('map-drawer');"><strong>${title}</strong><small>${sub}</small></button>`
+    ).join('');
+  }
+
+  /* AVATAR STUDIO */
+  function loadStudioTarget() {
+    const val = document.getElementById('studio-target-select').value;
+    const obj = val === 'player' ? playerProfile : NPCS[parseInt(val, 10)];
+    if (!obj) return;
+    document.getElementById('st-name').value = obj.name;
+    document.getElementById('st-role').value = obj.role;
+    const app = obj.appearance;
+    document.getElementById('st-bg').value = app.bg || '#2c1d13';
+    document.getElementById('st-skin').value = app.skin || '#e6b38a';
+    document.getElementById('st-hairStyle').value = app.hairStyle || 'pomp';
+    document.getElementById('st-hairColor').value = app.hairColor || '#1b1410';
+    document.getElementById('st-hat').value = app.hat || 'none';
+    document.getElementById('st-glasses').value = app.glasses || 'none';
+    document.getElementById('st-facial').value = app.facial || 'none';
+    document.getElementById('st-tie').value = app.tie || '#991b1b';
+    document.getElementById('studio-preview-img').src = obj.avatar;
+  }
+
+  function applyStudioChanges() {
+    const val = document.getElementById('studio-target-select').value;
+    const obj = val === 'player' ? playerProfile : NPCS[parseInt(val, 10)];
+    if (!obj) return;
+    const typedName = (document.getElementById('st-name').value || '').trim();
+    if (typedName) {
+      obj.name = typedName;
+      if (val === 'player' && typedName !== 'Ace High-Roller') {
+        hasCustomUsername = true;
+      }
+    }
+    obj.role = document.getElementById('st-role').value || obj.role;
+    obj.appearance = {
+      bg: document.getElementById('st-bg').value,
+      skin: document.getElementById('st-skin').value,
+      hairStyle: document.getElementById('st-hairStyle').value,
+      hairColor: document.getElementById('st-hairColor').value,
+      hat: document.getElementById('st-hat').value,
+      glasses: document.getElementById('st-glasses').value,
+      facial: document.getElementById('st-facial').value,
+      tie: document.getElementById('st-tie').value
+    };
+    obj.avatar = renderPortraitSVG(obj.appearance);
+    document.getElementById('studio-preview-img').src = obj.avatar;
+    renderAllUI();
+  }
+
+  function randomizeStudioTarget() {
+    const val = document.getElementById('studio-target-select').value;
+    const obj = val === 'player' ? playerProfile : NPCS[parseInt(val, 10)];
+    if (!obj) return;
+    obj.appearance = randomAppearance();
+    obj.avatar = renderPortraitSVG(obj.appearance);
+    loadStudioTarget();
+    renderAllUI();
+    sfx.chip();
+  }
+
+  function triggerCoinShower() {
+    const icons = ['🪙', '💰', '✨'];
+    for (let i = 0; i < 12; i++) {
+      const el = document.createElement('div');
+      el.className = 'coin-particle';
+      el.textContent = icons[i % icons.length];
+      el.style.left = `${Math.random() * 92 + 4}%`;
+      el.style.animationDelay = `${Math.random() * 0.25}s`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+  }
+
+  /* =========================================================
+5. DECK & CARD GAMES (BJ, VP, HOLD'EM, BACCARAT, 3CP, WAR)
+     ========================================================= */
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+
+  function createDeck() {
+    const d = [];
+    for (const s of SUITS) for (let i = 0; i < RANKS.length; i++) d.push({ suit: s, rank: RANKS[i], value: i + 2 });
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+  }
+
+  function renderCardHTML(c, hidden = false, held = false, clickFn = '') {
+    if (hidden) return `<div class="playing-card felt-card back"></div>`;
+    const isRed = c.suit === '♥' || c.suit === '♦';
+    return `<div class="playing-card felt-card ${isRed ? 'red' : ''} ${held ? 'held' : ''}" ${clickFn ? `onclick="${clickFn}"` : ''}>
+      <div>${c.rank}${c.suit}</div>
+      <div style="font-size:20px; text-align:center;">${c.suit}</div>
+      <div style="text-align:right;">${c.rank}</div>
+    </div>`;
+  }
+
+  /* BLACKJACK */
+  let bjDeck = [], dealerHand = [], playerHand = [], rivalBjHand = [], bjInProgress = false, bjCurrentBet = 50;
+
+  function calcBJScore(hand) {
+    let sum = 0, aces = 0;
+    for (const c of hand) {
+      if (c.rank === 'A') { sum += 11; aces++; }
+      else if (['K', 'Q', 'J'].includes(c.rank)) sum += 10;
+      else sum += parseInt(c.rank, 10);
+    }
+    while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+    return sum;
+  }
+
+  function renderBJ(hideDealer = true) {
+    document.getElementById('bj-d-cards').innerHTML = dealerHand.map((c, i) => renderCardHTML(c, hideDealer && i === 1)).join('');
+    document.getElementById('bj-p-cards').innerHTML = playerHand.map(c => renderCardHTML(c)).join('');
+    document.getElementById('bj-p-score').textContent = playerHand.length ? `(${calcBJScore(playerHand)})` : '';
+    document.getElementById('bj-d-score').textContent = dealerHand.length ? (hideDealer ? '(?)' : `(${calcBJScore(dealerHand)})`) : '';
+  }
+
+  function setBJControls(active) {
+    document.getElementById('bj-deal').disabled = active;
+    document.getElementById('bj-hit').disabled = !active;
+    document.getElementById('bj-stand').disabled = !active;
+    document.getElementById('bj-double').disabled = !active || playerHand.length !== 2 || chips < bjCurrentBet;
+  }
+
+  function bjDeal() {
+    if (chips < bets.bj) { document.getElementById('bj-status').textContent = 'Not enough chips—take a +$500 Marker!'; return; }
+    sfx.card();
+    bjCurrentBet = bets.bj;
+    updateChips(-bjCurrentBet);
+    bjDeck = createDeck();
+    playerHand = [bjDeck.pop(), bjDeck.pop()];
+    dealerHand = [bjDeck.pop(), bjDeck.pop()];
+    rivalBjHand = [bjDeck.pop(), bjDeck.pop()];
+    bjInProgress = true;
+    renderBJ(true);
+    setBJControls(true);
+    renderAllWagerVisuals();
+
+    const rival = getTableRival('bj');
+    const rBet = getRivalTargetBet(rival);
+    setRivalTurn('bj', `Bet $${rBet} · Holding ${calcBJScore(rivalBjHand)} — waiting for your move...`, {
+      badge: `BET $${rBet}`,
+      visual: stageCardsHTML(rivalBjHand)
+    });
+
+    if (calcBJScore(playerHand) === 21) bjStand(true);
+    else document.getElementById('bj-status').textContent = 'Hit, Stand, or Double Down!';
+  }
+
+  function bjHit() {
+    if (!bjInProgress) return;
+    playerHand.push(bjDeck.pop());
+    sfx.card();
+    renderBJ(true);
+    document.getElementById('bj-double').disabled = true;
+    if (calcBJScore(playerHand) > 21) bjStand(false);
+  }
+
+  function bjDouble() {
+    if (!bjInProgress || chips < bjCurrentBet) return;
+    updateChips(-bjCurrentBet);
+    bjCurrentBet *= 2;
+    playerHand.push(bjDeck.pop());
+    sfx.card();
+    bjStand(false);
+  }
+
+  function bjStand(natural = false) {
+    if (!bjInProgress) return;
+    bjInProgress = false;
+    while (calcBJScore(dealerHand) < 17) dealerHand.push(bjDeck.pop());
+    while (calcBJScore(rivalBjHand) < 17) rivalBjHand.push(bjDeck.pop());
+    renderBJ(false);
+    setBJControls(false);
+
+    const p = calcBJScore(playerHand), d = calcBJScore(dealerHand), rScore = calcBJScore(rivalBjHand);
+    const rival = getTableRival('bj');
+    const rBet = getRivalTargetBet(rival);
+
+    const rivalWon = rScore <= 21 && (d > 21 || rScore > d);
+    const rivalPush = rScore <= 21 && rScore === d;
+    if (rivalWon) {
+      rival.stack += rBet;
+      setRivalTurn('bj', `Finished with ${rScore} vs Dealer ${d} — <strong>Won +$${rBet}!</strong>`, {
+        badge: `WON +$${rBet}`, mood: 'win', visual: stageCardsHTML(rivalBjHand)
+      });
+    } else if (rivalPush) {
+      setRivalTurn('bj', `Stood on ${rScore} — Pushed with Dealer (${d})`, {
+        badge: 'PUSH', visual: stageCardsHTML(rivalBjHand)
+      });
+    } else {
+      rival.stack = Math.max(0, rival.stack - rBet);
+      setRivalTurn('bj', `${rScore > 21 ? 'Busted' : 'Stood'} on ${rScore} vs Dealer ${d} — <strong>Lost -$${rBet}</strong>`, {
+        badge: `LOST -$${rBet}`, mood: 'lose', visual: stageCardsHTML(rivalBjHand)
+      });
+    }
+    updateHUD();
+
+    if (p > 21) {
+      sfx.lose();
+      document.getElementById('bj-status').textContent = `Bust with ${p}! Dealer sweeps $${bjCurrentBet}.`;
+      recordTableLoss(bjCurrentBet, 'bj');
+      triggerRandomBanter('lose');
+    } else if (d > 21 || p > d) {
+      const pay = natural ? Math.floor(bjCurrentBet * 2.5) : bjCurrentBet * 2;
+      const tix = awardTableWin(pay, bjCurrentBet, 'bj');
+      sfx.win(); triggerCoinShower();
+      document.getElementById('bj-status').textContent = `${natural ? 'Blackjack!' : 'You win!'} Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+      triggerRandomBanter('win');
+    } else if (p < d) {
+      sfx.lose();
+      document.getElementById('bj-status').textContent = `Dealer wins (${d} vs ${p}).`;
+      recordTableLoss(bjCurrentBet, 'bj');
+      triggerRandomBanter('lose');
+    } else {
+      updateChips(bjCurrentBet);
+      document.getElementById('bj-status').textContent = `Push (${p} vs ${d}) — Wager returned.`;
+    }
+  }
+
+  /* VIDEO POKER */
+  let vpDeck = [], vpHand = [], vpHeld = [false,false,false,false,false], vpStage = 'READY';
+
+  function eval5Cards(cards) {
+    const vals = cards.map(c => c.value).sort((a,b) => b - a);
+    const flush = cards.every(c => c.suit === cards[0].suit);
+    const uniq = [...new Set(vals)];
+    const straight = (uniq.length === 5 && uniq[0] - uniq[4] === 4) || JSON.stringify(uniq) === JSON.stringify([14,5,4,3,2]);
+    const counts = {};
+    vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
+    const freq = Object.entries(counts).map(([v,c]) => ({ v:+v, c })).sort((a,b) => b.c - a.c || b.v - a.v);
+    if (straight && flush) return { mult: 50, name: 'Straight Flush' };
+    if (freq[0].c === 4) return { mult: 25, name: 'Four of a Kind' };
+    if (freq[0].c === 3 && freq[1].c === 2) return { mult: 9, name: 'Full House' };
+    if (flush) return { mult: 6, name: 'Flush' };
+    if (straight) return { mult: 4, name: 'Straight' };
+    if (freq[0].c === 3) return { mult: 3, name: 'Three of a Kind' };
+    if (freq[0].c === 2 && freq[1].c === 2) return { mult: 2, name: 'Two Pair' };
+    if (freq[0].c === 2 && freq[0].v >= 11) return { mult: 1, name: 'Jacks or Better' };
+    return { mult: 0, name: 'High Card' };
+  }
+
+  function renderVP() {
+    document.getElementById('vp-cards').innerHTML = vpHand.map((c,i) => renderCardHTML(c, false, vpHeld[i], `toggleVPHold(${i})`)).join('');
+  }
+
+  function toggleVPHold(i) {
+    if (vpStage !== 'DRAW') return;
+    vpHeld[i] = !vpHeld[i];
+    sfx.chip();
+    renderVP();
+  }
+
+  function vpAction() {
+    const btn = document.getElementById('vp-btn');
+    if (vpStage === 'READY') {
+      if (chips < bets.vp) { document.getElementById('vp-status').textContent = 'Not enough chips!'; return; }
+      updateChips(-bets.vp);
+      vpDeck = createDeck();
+      vpHand = [vpDeck.pop(), vpDeck.pop(), vpDeck.pop(), vpDeck.pop(), vpDeck.pop()];
+      vpHeld = [false,false,false,false,false];
+      vpStage = 'DRAW';
+      btn.textContent = 'Draw';
+      sfx.card();
+      renderVP();
+      setRivalTurn('vp', 'Dealt 5 cards face-down — choosing which cards to hold...', {
+        badge: 'HOLDING',
+        visual: stageCardsHTML([1,2,3,4,5], true)
+      });
+      document.getElementById('vp-status').textContent = 'Select cards to hold, then Draw!';
+    } else {
+      sfx.card();
+      for (let i = 0; i < 5; i++) if (!vpHeld[i]) vpHand[i] = vpDeck.pop();
+      vpHeld = [false,false,false,false,false];
+      vpStage = 'READY';
+      btn.textContent = 'Deal';
+      renderVP();
+
+      const rival = getTableRival('vp');
+      const rBet = getRivalTargetBet(rival);
+      const rHand = [vpDeck.pop(), vpDeck.pop(), vpDeck.pop(), vpDeck.pop(), vpDeck.pop()];
+      const rEv = eval5Cards(rHand);
+      if (rEv.mult > 0) {
+        rival.stack += rBet * rEv.mult;
+        setRivalTurn('vp', `Drew ${rEv.name} — <strong>Won +$${rBet * rEv.mult}!</strong>`, {
+          badge: `WON +$${rBet * rEv.mult}`, mood: 'win', visual: stageCardsHTML(rHand)
+        });
+      } else {
+        rival.stack = Math.max(0, rival.stack - rBet);
+        setRivalTurn('vp', `Drew ${rEv.name} — <strong>Lost -$${rBet}</strong>`, {
+          badge: `LOST -$${rBet}`, mood: 'lose', visual: stageCardsHTML(rHand)
+        });
+      }
+      updateHUD();
+
+      const ev = eval5Cards(vpHand);
+      if (ev.mult > 0) {
+        const pay = bets.vp * (ev.mult + 1);
+        const tix = awardTableWin(pay, bets.vp, 'vp');
+        sfx.win(); triggerCoinShower();
+        document.getElementById('vp-status').textContent = `${ev.name}! Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+        triggerRandomBanter('win');
+      } else {
+        sfx.lose();
+        document.getElementById('vp-status').textContent = 'No paying pair — deal again!';
+        recordTableLoss(bets.vp, 'vp');
+        triggerRandomBanter('lose');
+      }
+    }
+  }
+
+  /* =========================================================
+6. 3D CANVAS ROULETTE
+     ========================================================= */
+  const RL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+  const RED_SET = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+  const rlBets = {};
+  let rlWheelAngle = 0, rlBallAngle = 0, rlSpinning = false;
+
+  function buildRouletteFeltGrid() {
+    const grid = document.getElementById('rl-numbers-grid');
+    if (!grid) return;
+    const rows = [
+      [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36],
+      [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35],
+      [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34]
+    ];
+    let html = '';
+    for (const row of rows) {
+      for (const n of row) {
+        const cls = RED_SET.has(n) ? 'rl-num-red' : 'rl-num-black';
+        html += `<div class="rl-num-cell ${cls}" data-spot="num_${n}" onclick="placeRouletteBet('num_${n}')">
+          <span class="rl-spot-badge" id="rl-badge-num_${n}" style="display:none;"></span>${n}
+        </div>`;
+      }
+    }
+    grid.innerHTML = html;
+  }
+
+  function placeRouletteBet(spot) {
+    if (rlSpinning) return;
+    if (chips < bets.rl) { document.getElementById('rl-status').textContent = 'Not enough chips!'; return; }
+    updateChips(-bets.rl);
+    rlBets[spot] = (rlBets[spot] || 0) + bets.rl;
+    sfx.chip();
+    updateRouletteBadges();
+  }
+
+  function clearRouletteBets() {
+    if (rlSpinning) return;
+    let refund = 0;
+    for (const k in rlBets) { refund += rlBets[k]; delete rlBets[k]; }
+    if (refund > 0) updateChips(refund);
+    updateRouletteBadges();
+  }
+
+  function updateRouletteBadges() {
+    document.querySelectorAll('.rl-spot-badge').forEach(el => {
+      const spot = el.id.replace('rl-badge-', '');
+      if (rlBets[spot] > 0) {
+        el.style.display = 'inline-block';
+        el.textContent = `$${rlBets[spot]}`;
+      } else {
+        el.style.display = 'none';
+      }
+    });
+  }
+
+  function drawPopupRouletteFrame(wAngle, bAngle, bRad, highlightNum = null) {
+    const canvas = document.getElementById('wheel-popup-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cx = 165, cy = 165, r = 154;
+    ctx.clearRect(0, 0, 330, 330);
+
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#3b2213'; ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = '#e6c36a'; ctx.stroke();
+
+    const slice = (Math.PI * 2) / RL_ORDER.length;
+    RL_ORDER.forEach((num, i) => {
+      const a0 = wAngle + i * slice;
+      const a1 = a0 + slice;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r - 18, a0, a1);
+      ctx.closePath();
+      const isWin = highlightNum === num;
+      ctx.fillStyle = isWin ? '#facc15' : (num === 0 ? '#15803d' : (RED_SET.has(num) ? '#991b1b' : '#18181b'));
+      ctx.fill();
+      ctx.strokeStyle = '#c9a24b'; ctx.lineWidth = 1; ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0 + slice / 2);
+      ctx.fillStyle = isWin ? '#140d08' : '#fdfbf7';
+      ctx.font = 'bold 10.5px Georgia';
+      ctx.fillText(String(num), r - 36, 4);
+      ctx.restore();
+    });
+
+    ctx.beginPath(); ctx.arc(cx, cy, 58, 0, Math.PI * 2);
+    ctx.fillStyle = '#241710'; ctx.fill();
+    ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    for (let k = 0; k < 4; k++) {
+      const a = wAngle * 1.4 + (k * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(a) * 34, cy - Math.sin(a) * 34);
+      ctx.lineTo(cx + Math.cos(a) * 34, cy + Math.sin(a) * 34);
+      ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 3.5; ctx.stroke();
+    }
+
+    const bx = cx + Math.cos(bAngle) * bRad;
+    const by = cy + Math.sin(bAngle) * bRad;
+    ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  function spinRoulette() {
+    if (rlSpinning) return;
+    let totalStake = 0;
+    for (const k in rlBets) totalStake += rlBets[k];
+    if (totalStake === 0) {
+      if (chips < bets.rl) { document.getElementById('rl-status').textContent = 'Not enough chips!'; return; }
+      placeRouletteBet('red');
+      totalStake = bets.rl;
+    }
+
+    rlSpinning = true;
+    document.getElementById('rl-spin-btn').disabled = true;
+
+    const rival = getTableRival('rl');
+    const rBet = getRivalTargetBet(rival);
+    const rSpots = ['red', 'black', 'even', 'dozen1', 'dozen2', 'dozen3'];
+    const rPick = rSpots[Math.floor(Math.random() * rSpots.length)];
+    document.querySelectorAll('.rl-rival-badge').forEach(el => el.remove());
+    const targetBadge = document.getElementById(`rl-badge-${rPick}`);
+    if (targetBadge && targetBadge.parentElement) {
+      const rChipEl = document.createElement('span');
+      rChipEl.className = 'rl-rival-badge';
+      rChipEl.textContent = `${rival.name[0]}:$${rBet}`;
+      targetBadge.parentElement.appendChild(rChipEl);
+    }
+    setRivalTurn('rl', `Placed purple $${rBet} chip on <strong>${rPick.toUpperCase()}</strong> on the layout!`, {
+      badge: `BET ${rPick.toUpperCase()}`,
+      visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong style="font-size:11px;color:#d8b4fe;">${rPick.toUpperCase()}</strong>`
+    });
+
+    const overlay = document.getElementById('wheel-popup-overlay');
+    const titleEl = document.getElementById('wheel-popup-title');
+    const readEl = document.getElementById('wheel-popup-readout');
+    titleEl.textContent = '🎡 1924 European Roulette Wheel';
+    readEl.textContent = 'No more bets — ivory ball in motion...';
+    overlay.classList.add('open');
+
+    const winIdx = Math.floor(Math.random() * RL_ORDER.length);
+    const winPocket = RL_ORDER[winIdx];
+    const slice = (Math.PI * 2) / RL_ORDER.length;
+    let frame = 0;
+    const totalFrames = 68;
+    let popBallRad = 138;
+
+    const anim = setInterval(() => {
+      frame++;
+      const progress = frame / totalFrames;
+      rlWheelAngle += 0.16 * (1 - progress * 0.75);
+      rlBallAngle -= 0.28 * (1 - progress * 0.85);
+      if (progress > 0.55) {
+        popBallRad = Math.max(104, 138 - (progress - 0.55) * 76);
+      }
+      if (progress >= 0.85) {
+        const targetAngle = rlWheelAngle + (winIdx + 0.5) * slice;
+        rlBallAngle = targetAngle;
+      }
+      if (frame % 7 === 0) sfx.click();
+      drawPopupRouletteFrame(rlWheelAngle, rlBallAngle, popBallRad, frame >= totalFrames ? winPocket : null);
+
+      if (frame >= totalFrames) {
+        clearInterval(anim);
+        const isRed = RED_SET.has(winPocket);
+        const colorName = winPocket === 0 ? 'GREEN' : (isRed ? 'RED' : 'BLACK');
+        readEl.innerHTML = `<span style="color:${winPocket === 0 ? '#4ade80' : (isRed ? '#f87171' : '#e2e8f0')};">● POCKET ${winPocket} (${colorName})!</span>`;
+
+        setTimeout(() => {
+          overlay.classList.remove('open');
+          rlSpinning = false;
+          document.getElementById('rl-spin-btn').disabled = false;
+          const lastEl = document.getElementById('rl-last-win');
+          if (lastEl) lastEl.textContent = `${winPocket} ${colorName}`;
+
+          const evalSpot = (spot, amt) => {
+            if (!amt) return 0;
+            if (spot.startsWith('num_')) {
+              const targetNum = parseInt(spot.split('_')[1], 10);
+              return winPocket === targetNum ? amt * 36 : 0;
+            }
+            if (spot === 'red' && isRed) return amt * 2;
+            if (spot === 'black' && winPocket !== 0 && !isRed) return amt * 2;
+            if (spot === 'even' && winPocket !== 0 && winPocket % 2 === 0) return amt * 2;
+            if (spot === 'odd' && winPocket % 2 === 1) return amt * 2;
+            if (spot === 'low' && winPocket >= 1 && winPocket <= 18) return amt * 2;
+            if (spot === 'high' && winPocket >= 19 && winPocket <= 36) return amt * 2;
+            if (spot === 'dozen1' && winPocket >= 1 && winPocket <= 12) return amt * 3;
+            if (spot === 'dozen2' && winPocket >= 13 && winPocket <= 24) return amt * 3;
+            if (spot === 'dozen3' && winPocket >= 25 && winPocket <= 36) return amt * 3;
+            if (spot === 'col1' && winPocket !== 0 && winPocket % 3 === 1) return amt * 3;
+            if (spot === 'col2' && winPocket !== 0 && winPocket % 3 === 2) return amt * 3;
+            if (spot === 'col3' && winPocket !== 0 && winPocket % 3 === 0) return amt * 3;
+            return 0;
+          };
+
+          let playerPay = 0;
+          for (const s in rlBets) { playerPay += evalSpot(s, rlBets[s]); delete rlBets[s]; }
+          updateRouletteBadges();
+
+          const rPay = evalSpot(rPick, rBet);
+          if (rPay > 0) {
+            rival.stack += (rPay - rBet);
+            setRivalTurn('rl', `Hit ${winPocket} (${colorName}) on ${rPick.toUpperCase()} for <strong>+$${rPay - rBet}!</strong>`, {
+              badge: `WON +$${rPay - rBet}`, mood: 'win', visual: `<strong style="font-size:13px;color:#4ade80;">${winPocket} ${colorName}</strong>`
+            });
+          } else {
+            rival.stack = Math.max(0, rival.stack - rBet);
+            setRivalTurn('rl', `Missed ${rPick.toUpperCase()} on ${winPocket} (${colorName}) — <strong>Lost -$${rBet}</strong>`, {
+              badge: `LOST -$${rBet}`, mood: 'lose', visual: `<strong style="font-size:13px;color:#f87171;">${winPocket} ${colorName}</strong>`
+            });
+          }
+          updateHUD();
+
+          if (playerPay > 0) {
+            const tix = awardTableWin(playerPay, totalStake, 'rl');
+            sfx.win(); triggerCoinShower();
+            document.getElementById('rl-status').textContent = `Ball drops into ${winPocket} (${colorName}) — Collect $${playerPay} (+🎟️ ${tix} Tickets)!`;
+            triggerRandomBanter('win');
+          } else {
+            sfx.lose();
+            document.getElementById('rl-status').textContent = `Ball drops into ${winPocket} (${colorName}) — House sweeps $${totalStake}.`;
+            recordTableLoss(totalStake, 'rl');
+            triggerRandomBanter('lose');
+          }
+        }, 900);
+      }
+    }, 26);
+  }
+
+  /* =========================================================
+7. TEXAS HOLD'EM, BACCARAT, CRAPS, 3-CARD POKER, SIC BO, WAR
+     ========================================================= */
+  let thDeck = [], thPlayer = [], thRival = [], thBoard = [], thPot = 0, thStreet = 'IDLE', thRivalNpc = null;
+
+  function renderHoldem(reveal = false) {
+    document.getElementById('th-r-cards').innerHTML = thRival.map(c => renderCardHTML(c, !reveal)).join('');
+    document.getElementById('th-b-cards').innerHTML = thBoard.map(c => renderCardHTML(c)).join('');
+    document.getElementById('th-p-cards').innerHTML = thPlayer.map(c => renderCardHTML(c)).join('');
+    document.getElementById('th-pot').textContent = `$${thPot}`;
+  }
+
+  function setHoldemControls(active) {
+    document.getElementById('th-deal').disabled = active;
+    document.getElementById('th-check').disabled = !active;
+    document.getElementById('th-bet50').disabled = !active || chips < 50;
+    document.getElementById('th-bet100').disabled = !active || chips < 100;
+    document.getElementById('th-fold').disabled = !active;
+  }
+
+  function thDeal() {
+    if (chips < 50) { document.getElementById('th-status').textContent = 'Need $50 for the blind!'; return; }
+    updateChips(-50);
+    thDeck = createDeck();
+    thPlayer = [thDeck.pop(), thDeck.pop()];
+    thRival = [thDeck.pop(), thDeck.pop()];
+    thBoard = [thDeck.pop(), thDeck.pop(), thDeck.pop()];
+    thPot = 100;
+    thStreet = 'FLOP';
+    thRivalNpc = getTableRival('th');
+    sfx.card();
+    setHoldemControls(true);
+    renderHoldem(false);
+    renderAllWagerVisuals();
+    setRivalTurn('th', `Matched $50 ante and peeked at 2 hole cards — waiting on your pre-flop move...`, {
+      badge: 'IN HAND', visual: stageCardsHTML([1,2], true)
+    });
+    document.getElementById('th-status').textContent = `Heads-Up vs. ${thRivalNpc.name} — Check, Bet, or Fold!`;
+  }
+
+  function thAction(type) {
+    if (thStreet === 'IDLE') return;
+    const add = type === 'bet100' ? 100 : (type === 'bet50' ? 50 : 0);
+    if (add > 0 && chips >= add) {
+      updateChips(-add);
+      thPot += add * 2;
+      renderAllWagerVisuals();
+      setRivalTurn('th', `Called your $${add} raise into the $${thPot} pot!`, {
+        badge: `CALLED $${add}`, visual: stageCardsHTML([1,2], true)
+      });
+    } else {
+      setRivalTurn('th', `Tapped the felt to Check right behind you.`, {
+        badge: 'CHECK', visual: stageCardsHTML([1,2], true)
+      });
+    }
+
+    if (thStreet === 'FLOP') { thBoard.push(thDeck.pop()); thStreet = 'TURN'; sfx.card(); renderHoldem(false); }
+    else if (thStreet === 'TURN') { thBoard.push(thDeck.pop()); thStreet = 'RIVER'; sfx.card(); renderHoldem(false); }
+    else thShowdown();
+  }
+
+  function bestHandFrom7(seven) {
+    let best = { mult: -1, name: '' };
+    for (let i = 0; i < 7; i++) {
+      for (let j = i + 1; j < 7; j++) {
+        const sub = seven.filter((_, idx) => idx !== i && idx !== j);
+        const ev = eval5Cards(sub);
+        if (ev.mult > best.mult) best = ev;
+      }
+    }
+    return best;
+  }
+
+  function thShowdown() {
+    thStreet = 'IDLE';
+    renderHoldem(true);
+    setHoldemControls(false);
+    const pEv = bestHandFrom7([...thPlayer, ...thBoard]);
+    const rEv = bestHandFrom7([...thRival, ...thBoard]);
+    const pHigh = Math.max(...thPlayer.map(c => c.value));
+    const rHigh = Math.max(...thRival.map(c => c.value));
+    const halfPot = Math.floor(thPot / 2);
+
+    if (pEv.mult > rEv.mult || (pEv.mult === rEv.mult && pHigh >= rHigh)) {
+      const tix = awardTableWin(thPot, halfPot, 'th');
+      sfx.win(); triggerCoinShower();
+      setRivalTurn('th', `Showed ${rEv.name} — Lost the $${thPot} showdown!`, {
+        badge: `LOST -$${halfPot}`, mood: 'lose', visual: stageCardsHTML(thRival)
+      });
+      document.getElementById('th-status').textContent = `You scoop $${thPot} (+🎟️ ${tix} Tickets) against ${thRivalNpc.name}!`;
+      triggerRandomBanter('win');
+    } else {
+      recordTableLoss(halfPot, 'th');
+      sfx.lose();
+      setRivalTurn('th', `Showed ${rEv.name} — <strong>Scooped $${thPot}!</strong>`, {
+        badge: `WON +$${halfPot}`, mood: 'win', visual: stageCardsHTML(thRival)
+      });
+      document.getElementById('th-status').textContent = `${thRivalNpc.name} wins the $${thPot} pot!`;
+      triggerRandomBanter('lose');
+    }
+  }
+
+  function thFold() {
+    if (thStreet === 'IDLE') return;
+    thStreet = 'IDLE';
+    renderHoldem(true);
+    setHoldemControls(false);
+    sfx.lose();
+    recordTableLoss(Math.floor(thPot / 2), 'th');
+    setRivalTurn('th', `Collected uncontested $${thPot} pot after your fold!`, {
+      badge: `WON +$${Math.floor(thPot / 2)}`, mood: 'win', visual: stageCardsHTML(thRival)
+    });
+    document.getElementById('th-status').textContent = `You folded — ${thRivalNpc.name} takes the pot.`;
+  }
+
+  /* BACCARAT */
+  function playBaccarat(side) {
+    if (chips < bets.bc) { document.getElementById('bc-status').textContent = 'Not enough chips!'; return; }
+    updateChips(-bets.bc);
+    const d = createDeck();
+    const pCards = [d.pop(), d.pop()], bCards = [d.pop(), d.pop()];
+    const val = arr => arr.reduce((s, c) => s + (c.value >= 10 && c.rank !== 'A' ? 0 : (c.rank === 'A' ? 1 : c.value)), 0) % 10;
+    const pv = val(pCards), bv = val(bCards);
+    document.getElementById('bc-p-cards').innerHTML = pCards.map(c => renderCardHTML(c)).join('');
+    document.getElementById('bc-b-cards').innerHTML = bCards.map(c => renderCardHTML(c)).join('');
+    document.getElementById('bc-p-val').textContent = `(${pv})`;
+    document.getElementById('bc-b-val').textContent = `(${bv})`;
+
+    const out = pv > bv ? 'player' : (bv > pv ? 'banker' : 'tie');
+    const rival = getTableRival('bc');
+    const rBet = getRivalTargetBet(rival);
+    const rSide = Math.random() < 0.5 ? 'player' : 'banker';
+    if (out === rSide) {
+      rival.stack += rBet;
+      setRivalTurn('bc', `Staked $${rBet} on <strong>${rSide.toUpperCase()}</strong> — Won +$${rBet}!`, {
+        badge: `WON +$${rBet}`, mood: 'win', visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong>${rSide.toUpperCase()}</strong>`
+      });
+    } else if (out !== 'tie') {
+      rival.stack = Math.max(0, rival.stack - rBet);
+      setRivalTurn('bc', `Staked $${rBet} on <strong>${rSide.toUpperCase()}</strong> — Lost -$${rBet}`, {
+        badge: `LOST -$${rBet}`, mood: 'lose', visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong>${rSide.toUpperCase()}</strong>`
+      });
+    } else {
+      setRivalTurn('bc', `Staked $${rBet} on ${rSide.toUpperCase()} — Pushed on Tie`, {
+        badge: 'PUSH', visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong>TIE</strong>`
+      });
+    }
+    updateHUD();
+
+    if (out === side) {
+      const pay = side === 'tie' ? bets.bc * 9 : bets.bc * 2;
+      const tix = awardTableWin(pay, bets.bc, 'bc');
+      sfx.win(); triggerCoinShower();
+      document.getElementById('bc-status').textContent = `${out.toUpperCase()} wins (${pv} vs ${bv}) — Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+      triggerRandomBanter('win');
+    } else {
+      sfx.lose();
+      document.getElementById('bc-status').textContent = `${out.toUpperCase()} wins (${pv} vs ${bv}) — House sweeps $${bets.bc}.`;
+      recordTableLoss(bets.bc, 'bc');
+      triggerRandomBanter('lose');
+    }
+  }
+
+  /* CRAPS */
+  const PIP_MAP = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function renderDieFace(elId, val, animate = false) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const active = new Set(PIP_MAP[val] || [4]);
+    let html = '';
+    for (let i = 0; i < 9; i++) {
+      if (active.has(i)) {
+        const isRed = (val === 1 || val === 4) && (i === 4 || val === 4);
+        html += `<span class="die-pip ${isRed ? 'ace-red' : ''}"></span>`;
+      } else {
+        html += `<span></span>`;
+      }
+    }
+    el.innerHTML = html;
+    if (animate) {
+      el.classList.remove('rolling');
+      void el.offsetWidth;
+      el.classList.add('rolling');
+    }
+  }
+
+  function playDiceClatter() {
+    playTone(320, 'triangle', 0.05, 0.08);
+    setTimeout(() => playTone(480, 'triangle', 0.05, 0.07), 65);
+    setTimeout(() => playTone(390, 'triangle', 0.06, 0.08), 135);
+    setTimeout(() => playTone(540, 'sine', 0.07, 0.07), 210);
+  }
+
+  function rollCraps(mode) {
+    if (chips < bets.cr) { document.getElementById('cr-status').textContent = 'Not enough chips!'; return; }
+    updateChips(-bets.cr);
+    playDiceClatter();
+    const d1 = Math.floor(Math.random() * 6) + 1, d2 = Math.floor(Math.random() * 6) + 1;
+    const tot = d1 + d2;
+    renderDieFace('cr-d1', d1, true);
+    renderDieFace('cr-d2', d2, true);
+
+    const rival = getTableRival('cr');
+    const rBet = getRivalTargetBet(rival);
+    const rSide = Math.random() < 0.55 ? 'Pass Line' : 'Field';
+    const rWon = rSide === 'Field' ? [2,3,4,9,10,11,12].includes(tot) : (tot === 7 || tot === 11);
+    if (rWon) {
+      rival.stack += rBet;
+      setRivalTurn('cr', `Laid $${rBet} on <strong>${rSide}</strong> — Shooter rolled ${tot} (<strong>+$${rBet}!</strong>)`, {
+        badge: `WON +$${rBet}`, mood: 'win', visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong>${rSide}</strong>`
+      });
+    } else {
+      rival.stack = Math.max(0, rival.stack - rBet);
+      setRivalTurn('cr', `Laid $${rBet} on <strong>${rSide}</strong> — Missed on ${tot} (<strong>-$${rBet}</strong>)`, {
+        badge: `LOST -$${rBet}`, mood: 'lose', visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong>${rSide}</strong>`
+      });
+    }
+    updateHUD();
+
+    const won = mode === 'field' ? [2,3,4,9,10,11,12].includes(tot) : [7,11,6,8].includes(tot);
+    if (won) {
+      const mult = (mode === 'field' && (tot === 2 || tot === 12)) ? 3 : 2;
+      const pay = bets.cr * mult;
+      const tix = awardTableWin(pay, bets.cr, 'cr');
+      sfx.win(); triggerCoinShower();
+      document.getElementById('cr-status').textContent = `Rolled ${tot} (${d1} + ${d2})! Winner — Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+      triggerRandomBanter('win');
+    } else {
+      sfx.lose();
+      document.getElementById('cr-status').textContent = `Rolled ${tot} (${d1} + ${d2}) — Line away!`;
+      recordTableLoss(bets.cr, 'cr');
+      triggerRandomBanter('lose');
+    }
+  }
+
+  /* THREE-CARD POKER */
+  let tpPlayer = [], tpDealer = [], tpAnte = 50, tpActive = false;
+  function tpDeal() {
+    if (chips < bets.tp * 2) { document.getElementById('tp-status').textContent = 'Need 2x Ante in stack!'; return; }
+    tpAnte = bets.tp;
+    updateChips(-tpAnte);
+    const d = createDeck();
+    tpPlayer = [d.pop(), d.pop(), d.pop()];
+    tpDealer = [d.pop(), d.pop(), d.pop()];
+    tpActive = true;
+    document.getElementById('tp-p-cards').innerHTML = tpPlayer.map(c => renderCardHTML(c)).join('');
+    document.getElementById('tp-d-cards').innerHTML = tpDealer.map(c => renderCardHTML(c, true)).join('');
+    document.getElementById('tp-deal').disabled = true;
+    document.getElementById('tp-play').disabled = false;
+    document.getElementById('tp-fold').disabled = false;
+    sfx.card();
+    setRivalTurn('tp', `Anted $${getRivalTargetBet(getTableRival('tp'))} and peeked at 3 cards — waiting on your move...`, {
+      badge: 'ANTE IN', visual: stageCardsHTML([1,2,3], true)
+    });
+    document.getElementById('tp-status').textContent = 'Play (Match Ante) or Fold!';
+  }
+
+  function tpPlay() {
+    if (!tpActive) return;
+    tpActive = false;
+    updateChips(-tpAnte);
+    document.getElementById('tp-d-cards').innerHTML = tpDealer.map(c => renderCardHTML(c, false)).join('');
+    document.getElementById('tp-deal').disabled = false;
+    document.getElementById('tp-play').disabled = true;
+    document.getElementById('tp-fold').disabled = true;
+
+    const pHigh = Math.max(...tpPlayer.map(c => c.value));
+    const dHigh = Math.max(...tpDealer.map(c => c.value));
+    const rival = getTableRival('tp');
+    const rBet = getRivalTargetBet(rival);
+    const d = createDeck();
+    const rHand = [d.pop(), d.pop(), d.pop()];
+    const rHigh = Math.max(...rHand.map(c => c.value));
+    if (rHigh >= dHigh) {
+      rival.stack += rBet;
+      setRivalTurn('tp', `Beat Dealer high card for <strong>+$${rBet}!</strong>`, {
+        badge: `WON +$${rBet}`, mood: 'win', visual: stageCardsHTML(rHand)
+      });
+    } else {
+      rival.stack = Math.max(0, rival.stack - rBet);
+      setRivalTurn('tp', `Lost to Dealer high card (-$${rBet})`, {
+        badge: `LOST -$${rBet}`, mood: 'lose', visual: stageCardsHTML(rHand)
+      });
+    }
+    updateHUD();
+
+    if (pHigh >= dHigh) {
+      const pay = tpAnte * 4;
+      const tix = awardTableWin(pay, tpAnte * 2, 'tp');
+      sfx.win(); triggerCoinShower();
+      document.getElementById('tp-status').textContent = `Your hand beats Dealer — Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+      triggerRandomBanter('win');
+    } else {
+      sfx.lose();
+      document.getElementById('tp-status').textContent = 'Dealer high card wins.';
+      recordTableLoss(tpAnte * 2, 'tp');
+      triggerRandomBanter('lose');
+    }
+  }
+
+  function tpFold() {
+    if (!tpActive) return;
+    tpActive = false;
+    document.getElementById('tp-deal').disabled = false;
+    document.getElementById('tp-play').disabled = true;
+    document.getElementById('tp-fold').disabled = true;
+    sfx.lose();
+    recordTableLoss(tpAnte, 'tp');
+    document.getElementById('tp-status').textContent = 'Folded Ante.';
+  }
+
+  /* 5-CABINET SLOTS */
+  const SLOT_CABINETS = [
+    { syms: ['🍒','🍒','🍒','🍋','🍋','🔔','7️⃣'], mult: 10 },
+    { syms: ['🔥','🔥','🔥','🥩','🔧','⛽','🏆'], mult: 12 },
+    { syms: ['🍸','🍸','🍸','🎷','💃','👑','💎'], mult: 14 },
+    { syms: ['🔦','🔦','🔦','📡','👽','🛸','🌟'], mult: 15 },
+    { syms: ['🪙','🪙','🪙','💰','💵','💎','7️⃣'], mult: 18 }
+  ];
+  let slSpinning = false;
+
+  function changeSlotCabinet() {
+    const cab = SLOT_CABINETS[parseInt(document.getElementById('sl-cab-select').value, 10)];
+    document.getElementById('sl-r0').textContent = cab.syms[0];
+    document.getElementById('sl-r1').textContent = cab.syms[4];
+    document.getElementById('sl-r2').textContent = cab.syms[6];
+  }
+
+  function spinSlots() {
+    if (slSpinning) return;
+    if (chips < bets.sl) { document.getElementById('sl-status').textContent = 'Not enough chips!'; return; }
+    updateChips(-bets.sl);
+    slSpinning = true;
+    document.getElementById('sl-spin-btn').disabled = true;
+    const cab = SLOT_CABINETS[parseInt(document.getElementById('sl-cab-select').value, 10)];
+    let ticks = 0;
+
+    const timer = setInterval(() => {
+      ticks++;
+      const r0 = cab.syms[Math.floor(Math.random() * cab.syms.length)];
+      const r1 = cab.syms[Math.floor(Math.random() * cab.syms.length)];
+      const r2 = cab.syms[Math.floor(Math.random() * cab.syms.length)];
+      document.getElementById('sl-r0').textContent = r0;
+      document.getElementById('sl-r1').textContent = r1;
+      document.getElementById('sl-r2').textContent = r2;
+      sfx.chip();
+
+      if (ticks >= 12) {
+        clearInterval(timer);
+        slSpinning = false;
+        document.getElementById('sl-spin-btn').disabled = false;
+
+        const rival = getTableRival('sl');
+        const rBet = getRivalTargetBet(rival);
+        const rLine = [0,1,2].map(() => cab.syms[Math.floor(Math.random() * cab.syms.length)]);
+        const rHit = rLine[0] === rLine[1] && rLine[1] === rLine[2];
+        const reelsHTML = rLine.map(s => `<div class="rival-stage-reel">${s}</div>`).join('');
+        if (rHit) {
+          rival.stack += rBet * 4;
+          setRivalTurn('sl', `Pulled neighbor cabinet — <strong>Hit 3-of-a-kind (+$${rBet * 4})!</strong>`, {
+            badge: `HIT +$${rBet * 4}`, mood: 'win', visual: reelsHTML
+          });
+        } else {
+          rival.stack = Math.max(0, rival.stack - rBet);
+          setRivalTurn('sl', `Pulled neighbor cabinet — No payline (-$${rBet})`, {
+            badge: `MISS -$${rBet}`, mood: 'lose', visual: reelsHTML
+          });
+        }
+        updateHUD();
+
+        if (r0 === r1 && r1 === r2) {
+          const pay = bets.sl * cab.mult;
+          const tix = awardTableWin(pay, bets.sl, 'sl');
+          sfx.win(); triggerCoinShower();
+          document.getElementById('sl-status').textContent = `JACKPOT ${r0}${r1}${r2}! Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+          triggerRandomBanter('win');
+        } else {
+          sfx.lose();
+          document.getElementById('sl-status').textContent = `${r0}${r1}${r2} — No payline hit.`;
+          recordTableLoss(bets.sl, 'sl');
+          triggerRandomBanter('lose');
+        }
+      }
+    }, 70);
+  }
+
+  /* SIC BO */
+  function rollSicBo(sbPick) {
+    if (chips < bets.sb) { document.getElementById('sb-status').textContent = 'Not enough chips!'; return; }
+    updateChips(-bets.sb);
+    playDiceClatter();
+    const d1 = Math.floor(Math.random()*6)+1, d2 = Math.floor(Math.random()*6)+1, d3 = Math.floor(Math.random()*6)+1;
+    const sum = d1 + d2 + d3;
+    renderDieFace('sb-d1', d1, true);
+    renderDieFace('sb-d2', d2, true);
+    renderDieFace('sb-d3', d3, true);
+
+    const rival = getTableRival('sb');
+    const rBet = getRivalTargetBet(rival);
+    const rCall = sbPick === 'small' ? 'BIG' : 'SMALL';
+    const rWon = (rCall === 'BIG' && sum >= 11 && sum <= 17) || (rCall === 'SMALL' && sum >= 4 && sum <= 10);
+    if (rWon) {
+      rival.stack += rBet;
+      setRivalTurn('sb', `Called <strong>${rCall}</strong> for $${rBet} — Won +$${rBet} on ${sum}!`, {
+        badge: `WON +$${rBet}`, mood: 'win', visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong>${rCall}</strong>`
+      });
+    } else {
+      rival.stack = Math.max(0, rival.stack - rBet);
+      setRivalTurn('sb', `Called <strong>${rCall}</strong> for $${rBet} — Missed on ${sum} (-$${rBet})`, {
+        badge: `LOST -$${rBet}`, mood: 'lose', visual: `<span class="felt-chip" style="background:#7e22ce;">$${rBet}</span><strong>${rCall}</strong>`
+      });
+    }
+    updateHUD();
+
+    const won = (sbPick === 'small' && sum >= 4 && sum <= 10) || (sbPick === 'big' && sum >= 11 && sum <= 17);
+    if (won) {
+      const pay = bets.sb * 2;
+      const tix = awardTableWin(pay, bets.sb, 'sb');
+      sfx.win(); triggerCoinShower();
+      document.getElementById('sb-status').textContent = `Rolled ${sum} (${d1}-${d2}-${d3}) — Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+      triggerRandomBanter('win');
+    } else {
+      sfx.lose();
+      document.getElementById('sb-status').textContent = `Rolled ${sum} (${d1}-${d2}-${d3}) — House sweeps.`;
+      recordTableLoss(bets.sb, 'sb');
+      triggerRandomBanter('lose');
+    }
+  }
+
+  /* PARLOR WAR */
+  function drawWar() {
+    if (chips < bets.wr) { document.getElementById('wr-status').textContent = 'Not enough chips!'; return; }
+    updateChips(-bets.wr);
+    const d = createDeck();
+    const dC = d.pop(), pC = d.pop(), rCard = d.pop();
+    document.getElementById('wr-d-card').innerHTML = renderCardHTML(dC);
+    document.getElementById('wr-p-card').innerHTML = renderCardHTML(pC);
+
+    const rival = getTableRival('wr');
+    const rBet = getRivalTargetBet(rival);
+    if (rCard.value >= dC.value) {
+      rival.stack += rBet;
+      setRivalTurn('wr', `Cut ${rCard.rank}${rCard.suit} vs House ${dC.rank}${dC.suit} — <strong>Won +$${rBet}!</strong>`, {
+        badge: `WON +$${rBet}`, mood: 'win', visual: stageCardsHTML([rCard])
+      });
+    } else {
+      rival.stack = Math.max(0, rival.stack - rBet);
+      setRivalTurn('wr', `Cut ${rCard.rank}${rCard.suit} vs House ${dC.rank}${dC.suit} — Lost -$${rBet}`, {
+        badge: `LOST -$${rBet}`, mood: 'lose', visual: stageCardsHTML([rCard])
+      });
+    }
+    updateHUD();
+
+    if (pC.value >= dC.value) {
+      const pay = bets.wr * 2;
+      const tix = awardTableWin(pay, bets.wr, 'wr');
+      sfx.win(); triggerCoinShower();
+      document.getElementById('wr-status').textContent = `${pC.rank} beats ${dC.rank} — Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+      triggerRandomBanter('win');
+    } else {
+      sfx.lose();
+      document.getElementById('wr-status').textContent = `${dC.rank} beats ${pC.rank} — House sweeps.`;
+      recordTableLoss(bets.wr, 'wr');
+      triggerRandomBanter('lose');
+    }
+  }
+
+  /* =========================================================
+8. 1924 VELVET DOWNS HORSE RACING
+     ========================================================= */
+  const hrRunners = [
+    { id: 0, name: 'Velvet Express', odds: 2, pos: 0 },
+    { id: 1, name: 'Alamo Star', odds: 3, pos: 0 },
+    { id: 2, name: 'Brass Thunder', odds: 5, pos: 0 },
+    { id: 3, name: 'Midnight Outlaw', odds: 8, pos: 0 }
+  ];
+  let hrRacing = false;
+
+  function renderDerbyUI() {
+    document.getElementById('hr-track').innerHTML = hrRunners.map(h => `
+      <div class="derby-lane">
+        <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+          <strong>#${h.id + 1} ${h.name}</strong>
+          <span style="color:var(--brass-bright);">${h.odds}:1</span>
+        </div>
+        <div class="derby-bar"><div class="derby-runner" style="left:${Math.min(93, h.pos)}%;">🏇</div></div>
+      </div>
+    `).join('');
+
+    document.getElementById('hr-controls').innerHTML = `
+      <div class="chip-rack">
+        <button class="chip-btn chip-50" onclick="setTableBet('hr',50)">$50</button>
+        <button class="chip-btn chip-100" onclick="setTableBet('hr',100)">$100</button>
+        <button class="chip-btn chip-250" onclick="setTableBet('hr',250)">$250</button>
+      </div>
+    ` + hrRunners.map(h => `<button class="btn btn-primary" ${hrRacing ? 'disabled' : ''} onclick="startDerby(${h.id})">#${h.id + 1} ${h.name} (${h.odds}:1)</button>`).join('');
+  }
+
+  function startDerby(pickId) {
+    if (hrRacing) return;
+    if (chips < bets.hr) { document.getElementById('hr-status').textContent = 'Not enough chips for that ticket!'; return; }
+    updateChips(-bets.hr);
+    hrRacing = true;
+    hrRunners.forEach(h => h.pos = 0);
+    renderDerbyUI();
+
+    const rival = getTableRival('hr');
+    const rBet = getRivalTargetBet(rival);
+    const rHorse = hrRunners[(pickId + 1) % hrRunners.length];
+    setRivalTurn('hr', `Bought $${rBet} Win Ticket on <strong>#${rHorse.id + 1} ${rHorse.name} (${rHorse.odds}:1)</strong>!`, {
+      badge: `TICKET #${rHorse.id + 1}`,
+      visual: `<span style="background:#f3e8ff;color:#581c87;border:1px dashed #7e22ce;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold;">🏇 #${rHorse.id + 1} · $${rBet}</span>`
+    });
+    document.getElementById('hr-status').textContent = `And they're off! Rooting for #${pickId + 1} ${hrRunners[pickId].name}!`;
+
+    const timer = setInterval(() => {
+      for (const h of hrRunners) {
+        h.pos += Math.random() * 4.8 + (10 - h.odds) * 0.22;
+      }
+      renderDerbyUI();
+      if (hrRunners.some(h => h.pos >= 93)) {
+        clearInterval(timer);
+        hrRacing = false;
+        const ranked = [...hrRunners].sort((a, b) => b.pos - a.pos);
+        renderDerbyUI();
+
+        if (ranked[0].id === rHorse.id) {
+          rival.stack += rBet * rHorse.odds;
+          setRivalTurn('hr', `Cashed $${rBet} on #${rHorse.id + 1} ${rHorse.name} — <strong>Won +$${rBet * rHorse.odds}!</strong>`, {
+            badge: `CASHED +$${rBet * rHorse.odds}`, mood: 'win',
+            visual: `<span style="background:#dcfce7;color:#14532d;border:1px solid #16a34a;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold;">🏆 #${rHorse.id + 1}</span>`
+          });
+        } else {
+          rival.stack = Math.max(0, rival.stack - rBet);
+          setRivalTurn('hr', `Backed #${rHorse.id + 1} ${rHorse.name} — Tore up ticket (-$${rBet})`, {
+            badge: `LOST -$${rBet}`, mood: 'lose',
+            visual: `<span style="background:#fee2e2;color:#7f1d1d;border:1px solid #dc2626;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold;">❌ #${rHorse.id + 1}</span>`
+          });
+        }
+        updateHUD();
+
+        if (ranked[0].id === pickId) {
+          const pay = bets.hr * (ranked[0].odds + 1);
+          const tix = awardTableWin(pay, bets.hr, 'hr');
+          sfx.win(); triggerCoinShower();
+          document.getElementById('hr-status').textContent = `🏆 #${ranked[0].id + 1} ${ranked[0].name} wins! Collect $${pay} (+🎟️ ${tix} Tickets)!`;
+          triggerRandomBanter('win');
+        } else {
+          sfx.lose();
+          document.getElementById('hr-status').textContent = `🏁 #${ranked[0].id + 1} ${ranked[0].name} takes the wire!`;
+          recordTableLoss(bets.hr, 'hr');
+          triggerRandomBanter('lose');
+        }
+      }
+    }, 85);
+  }
+
+  /* =========================================================
+9. 6-VARIATION 1924 BRASS PLINKO WALL
+     ========================================================= */
+  const PK_VARIANTS = {
+    low:      { rows: 7, mults: [5, 2.5, 1.5, 1.1, 0.8, 1.1, 1.5, 2.5, 5], bumperMult: 1 },
+    classic:  { rows: 7, mults: [10, 3, 1.5, 0.5, 0.2, 0.5, 1.5, 3, 10], bumperMult: 1 },
+    bumpers:  { rows: 7, mults: [15, 4, 2, 0.4, 0.2, 0.4, 2, 4, 15], bumperMult: 2 },
+    golden:   { rows: 8, mults: [50, 8, 2, 0.3, 0.1, 0.3, 2, 8, 50], bumperMult: 1 },
+    hazard:   { rows: 8, mults: [25, 6, 2.5, 0, 0, 0, 2.5, 6, 25], bumperMult: 3 },
+    moonshot: { rows: 9, mults: [100, 12, 2, 0.2, 0, 0.2, 2, 12, 100], bumperMult: 1 }
+  };
+  let pkVariant = 'classic';
+  let pkBalls = [];
+  let pkLoopRunning = false;
+
+  function setPlinkoVariant(v) {
+    pkVariant = v;
+    drawPlinkoBoard();
+  }
+
+  function getPlinkoPegs() {
+    const cfg = PK_VARIANTS[pkVariant];
+    const pegs = [];
+    const startY = 38;
+    const rowGap = 195 / cfg.rows;
+    for (let r = 0; r < cfg.rows; r++) {
+      const cols = r + 3;
+      const spacing = 42;
+      const startX = 230 - ((cols - 1) * spacing) / 2;
+      for (let c = 0; c < cols; c++) {
+        const isBumper = cfg.bumperMult > 1 && r === Math.floor(cfg.rows / 2) && (c === 1 || c === cols - 2);
+        pegs.push({ x: startX + c * spacing, y: startY + r * rowGap, isBumper });
+      }
+    }
+    return pegs;
+  }
+
+  function drawPlinkoBoard() {
+    const canvas = document.getElementById('plinko-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cfg = PK_VARIANTS[pkVariant];
+    ctx.clearRect(0, 0, 460, 270);
+
+    const slotW = 460 / cfg.mults.length;
+    cfg.mults.forEach((m, i) => {
+      ctx.fillStyle = m === 0 ? '#450a0a' : (m >= 10 ? '#854d0e' : (m >= 1 ? '#14532d' : '#1e293b'));
+      ctx.fillRect(i * slotW + 2, 240, slotW - 4, 26);
+      ctx.strokeStyle = '#c9a24b'; ctx.strokeRect(i * slotW + 2, 240, slotW - 4, 26);
+      ctx.fillStyle = '#fdfbf7'; ctx.font = 'bold 10px Georgia'; ctx.textAlign = 'center';
+      ctx.fillText(m === 0 ? '💀0x' : `${m}x`, i * slotW + slotW / 2, 257);
+    });
+
+    const pegs = getPlinkoPegs();
+    for (const p of pegs) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.isBumper ? 6.5 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = p.isBumper ? '#facc15' : '#e6c36a';
+      ctx.fill();
+    }
+
+    for (const b of pkBalls) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.spec.radius, 0, Math.PI * 2);
+      ctx.fillStyle = b.spec.fill;
+      ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+  }
+
+  function dropPlinko(count) {
+    const totalCost = bets.pk * count;
+    if (chips < totalCost) { document.getElementById('pk-status').textContent = 'Not enough chips for that volley!'; return; }
+    updateChips(-totalCost);
+    const fill = bets.pk >= 250 ? '#38bdf8' : (bets.pk >= 100 ? '#ef4444' : (bets.pk >= 50 ? '#eab308' : '#94a3b8'));
+
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        pkBalls.push({
+          x: 230 + (Math.random() - 0.5) * 18,
+          y: 14,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: 0,
+          wager: bets.pk,
+          spec: { fill, radius: 6 },
+          boost: 1,
+          isRival: false
+        });
+        if (!pkLoopRunning) runPlinkoLoop();
+      }, i * 110);
+    }
+
+    setTimeout(() => {
+      const rival = getTableRival('pk');
+      const rWager = getRivalTargetBet(rival);
+      pkBalls.push({ x: 230 + (Math.random() - 0.5) * 26, y: 14, vx: (Math.random() - 0.5) * 1.8, vy: 0, wager: rWager, spec: { fill: '#a855f7', radius: 5.5 }, boost: 1, isRival: true });
+      setRivalTurn('pk', `Dropped a competing <strong>$${rWager} purple disc</strong> onto the pegboard!`, {
+        badge: `DROP $${rWager}`,
+        visual: `<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:#a855f7;border:1.5px solid #fff;"></span><strong style="font-size:11px;color:#d8b4fe;">In Flight</strong>`
+      });
+      if (!pkLoopRunning) runPlinkoLoop();
+    }, 140);
+  }
+
+  function runPlinkoLoop() {
+    pkLoopRunning = true;
+    const pegs = getPlinkoPegs();
+    const cfg = PK_VARIANTS[pkVariant];
+    const slotW = 460 / cfg.mults.length;
+
+    const step = () => {
+      for (let i = pkBalls.length - 1; i >= 0; i--) {
+        const b = pkBalls[i];
+        b.vy += 0.24;
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.x < 14) { b.x = 14; b.vx = Math.abs(b.vx) * 0.7; }
+        if (b.x > 446) { b.x = 446; b.vx = -Math.abs(b.vx) * 0.7; }
+
+        for (const p of pegs) {
+          const dx = b.x - p.x, dy = b.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b.spec.radius + (p.isBumper ? 6.5 : 3.5);
+          if (dist < minDist && dist > 0) {
+            const nx = dx / dist, ny = dy / dist;
+            b.x = p.x + nx * minDist;
+            b.y = p.y + ny * minDist;
+            b.vx = nx * 2.1 + (Math.random() - 0.5) * 0.9;
+            b.vy = Math.abs(ny * b.vy) * 0.45 + 0.6;
+            if (p.isBumper && b.boost === 1) b.boost = cfg.bumperMult;
+            sfx.click();
+          }
+        }
+
+        if (b.y >= 242) {
+          pkBalls.splice(i, 1);
+          const idx = Math.max(0, Math.min(cfg.mults.length - 1, Math.floor(b.x / slotW)));
+          const finalMult = cfg.mults[idx] * b.boost;
+          const payout = Math.round(b.wager * finalMult);
+
+          if (b.isRival) {
+            const rival = getTableRival('pk');
+            const netR = payout - b.wager;
+            rival.stack = Math.max(0, rival.stack + netR);
+            setRivalTurn('pk', `Disc landed in <strong>${finalMult}x</strong> (${netR >= 0 ? `+$${netR}` : `-$${Math.abs(netR)}`})`, {
+              badge: `${finalMult}X`, mood: netR >= 0 ? 'win' : 'lose',
+              visual: `<strong style="font-size:13px;color:${netR >= 0 ? '#4ade80' : '#f87171'};">${finalMult}x</strong>`
+            });
+            updateHUD();
+            continue;
+          }
+
+          if (payout > b.wager) {
+            const tix = awardTableWin(payout, b.wager, 'pk');
+            sfx.win();
+            document.getElementById('pk-status').textContent = `Hit ${finalMult}x pocket — Collect $${payout} (+🎟️ ${tix} Tickets)!`;
+          } else if (payout > 0) {
+            updateChips(payout);
+            document.getElementById('pk-status').textContent = `Landed in ${finalMult}x — Returned $${payout}.`;
+          } else {
+            sfx.lose();
+            document.getElementById('pk-status').textContent = `Skull Trap 0x! Disc lost.`;
+            recordTableLoss(b.wager, 'pk');
+          }
+        }
+      }
+
+      drawPlinkoBoard();
+      if (pkBalls.length > 0) requestAnimationFrame(step);
+      else pkLoopRunning = false;
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* =========================================================
+10. CLASSIC GAME SHOW WHEEL OF FORTUNE
+     ========================================================= */
+  const WF_PUZZLES = [
+    { cat: 'SPEAKEASY CLASSICS', phrase: 'PASS THE PASSWORD AT THE DOOR' },
+    { cat: 'HIGH STAKES', phrase: 'ROYAL FLUSH ON THE RIVER' },
+    { cat: '1924 NIGHTLIFE', phrase: 'THE VELVET PARLOR JAZZ BAND' },
+    { cat: 'VELVET DOWNS', phrase: 'PHOTO FINISH AT THE WIRE' },
+    { cat: 'CLASSIC PROVERB', phrase: 'FORTUNE FAVORS THE BOLD' }
+  ];
+  const WF_WEDGES = [
+    { label: '$300', val: 300, color: '#1d4ed8' },
+    { label: '$500', val: 500, color: '#15803d' },
+    { label: '$750', val: 750, color: '#6b21a8' },
+    { label: '$1,000', val: 1000, color: '#b45309' },
+    { label: 'FREE PLAY', val: 400, color: '#0f766e' },
+    { label: 'LOSE TURN', val: 0, color: '#7f1d1d' },
+    { label: 'BANKRUPT', val: -1, color: '#111827' },
+    { label: '$600', val: 600, color: '#991b1b' }
+  ];
+  const VOWELS = new Set(['A','E','I','O','U']);
+  let wfCurrent = WF_PUZZLES[0];
+  let wfRevealed = new Set();
+  let wfPot = 0;
+  let wfCurrentWedge = 500;
+  let wfCanPickConsonant = false;
+  let wfSpinning = false;
+  let wfWheelRot = 0;
+
+  function drawPopupGameShowWheel(angle, flapperKick = 0) {
+    const canvas = document.getElementById('wheel-popup-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cx = 165, cy = 165, r = 150;
+    ctx.clearRect(0, 0, 330, 330);
+
+    ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#e6c36a'; ctx.fill();
+
+    const slice = (Math.PI * 2) / WF_WEDGES.length;
+    WF_WEDGES.forEach((w, i) => {
+      const a0 = angle + i * slice;
+      const a1 = a0 + slice;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r - 4, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = w.color;
+      ctx.fill();
+      ctx.strokeStyle = '#e6c36a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const px = cx + Math.cos(a0) * (r - 8);
+      const py = cy + Math.sin(a0) * (r - 8);
+      ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a'; ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0 + slice / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Georgia';
+      ctx.textAlign = 'right';
+      ctx.fillText(w.label, r - 18, 4);
+      ctx.restore();
+    });
+
+    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fillStyle = '#1c120c'; ctx.fill();
+    ctx.strokeStyle = '#e6c36a'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#e6c36a'; ctx.font = 'bold 11px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('1924', cx, cy + 4);
+
+    ctx.save();
+    ctx.translate(cx, 12);
+    ctx.rotate(flapperKick);
+    ctx.beginPath();
+    ctx.moveTo(-10, -4);
+    ctx.lineTo(10, -4);
+    ctx.lineTo(0, 24);
+    ctx.closePath();
+    ctx.fillStyle = '#facc15';
+    ctx.fill();
+    ctx.strokeStyle = '#140d08';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function wfNewPuzzle() {
+    wfCurrent = WF_PUZZLES[Math.floor(Math.random() * WF_PUZZLES.length)];
+    wfRevealed = new Set();
+    wfPot = 0;
+    wfCanPickConsonant = false;
+    document.getElementById('wf-solve-input').value = '';
+    updateWfUI();
+    document.getElementById('wf-status').textContent = 'New puzzle on the board! Spin the Wheel ($50) to begin!';
+  }
+
+  function updateWfUI() {
+    document.getElementById('wf-category').textContent = `CATEGORY: ${wfCurrent.cat}`;
+    document.getElementById('wf-pot').textContent = `$${wfPot.toLocaleString()}`;
+    document.getElementById('wf-wedge').textContent = `$${wfCurrentWedge}`;
+
+    document.getElementById('wf-board').innerHTML = wfCurrent.phrase.split('').map(ch => {
+      if (ch === ' ') return `<div class="wf-tile space"></div>`;
+      const shown = wfRevealed.has(ch);
+      return `<div class="wf-tile ${shown ? 'revealed' : 'blank'}">${shown ? ch : ''}</div>`;
+    }).join('');
+
+    const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    document.getElementById('wf-keyboard').innerHTML = alpha.map(l => {
+      const used = wfRevealed.has(l);
+      const isVowel = VOWELS.has(l);
+      const disabled = used || isVowel || !wfCanPickConsonant;
+      return `<button class="wf-key" ${disabled ? 'disabled' : ''} onclick="wfGuessConsonant('${l}')">${l}</button>`;
+    }).join('');
+  }
+
+  function wfSpinWheel() {
+    if (wfSpinning) return;
+    if (chips < 50) { document.getElementById('wf-status').textContent = 'Need $50 to spin the wheel!'; return; }
+    updateChips(-50);
+    wfSpinning = true;
+    document.getElementById('wf-spin-btn').disabled = true;
+
+    const targetIdx = Math.floor(Math.random() * WF_WEDGES.length);
+    const wedge = WF_WEDGES[targetIdx];
+    const slice = (Math.PI * 2) / WF_WEDGES.length;
+    const desiredFinalAngle = -Math.PI / 2 - (targetIdx + 0.5) * slice;
+    const startAngle = wfWheelRot % (Math.PI * 2);
+    const totalSpinDelta = (Math.PI * 2 * 5) + ((desiredFinalAngle - startAngle + Math.PI * 4) % (Math.PI * 2));
+
+    const overlay = document.getElementById('wheel-popup-overlay');
+    const titleEl = document.getElementById('wheel-popup-title');
+    const readEl = document.getElementById('wheel-popup-readout');
+    titleEl.textContent = '🎡 1924 Velvet Wheel of Fortune';
+    readEl.textContent = 'Spinning for your wedge value...';
+    overlay.classList.add('open');
+
+    let frame = 0;
+    const totalFrames = 64;
+    let lastSliceIdx = -1;
+
+    const anim = setInterval(() => {
+      frame++;
+      const t = frame / totalFrames;
+      const ease = 1 - Math.pow(1 - t, 3);
+      const curAngle = startAngle + totalSpinDelta * ease;
+      wfWheelRot = curAngle;
+
+      const curSlice = Math.floor(((( -Math.PI / 2 - curAngle) % (Math.PI * 2)) + Math.PI * 2) / slice) % WF_WEDGES.length;
+      let kick = 0;
+      if (curSlice !== lastSliceIdx) {
+        lastSliceIdx = curSlice;
+        sfx.click();
+        kick = -0.32;
+      }
+      drawPopupGameShowWheel(curAngle, kick);
+
+      if (frame >= totalFrames) {
+        clearInterval(anim);
+        drawPopupGameShowWheel(curAngle, 0);
+        readEl.innerHTML = `<span style="color:#facc15;">★ LANDED ON: ${wedge.label}! ★</span>`;
+
+        setTimeout(() => {
+          overlay.classList.remove('open');
+          wfSpinning = false;
+          document.getElementById('wf-spin-btn').disabled = false;
+
+          if (wedge.val === -1) {
+            wfPot = 0;
+            wfCanPickConsonant = false;
+            sfx.lose();
+            document.getElementById('wf-status').textContent = '💥 BANKRUPT! Round pot wiped — Rival steps up to the wheel!';
+            updateWfUI();
+            wfRivalTakeTurn('hitting Bankrupt');
+            return;
+          }
+          if (wedge.val === 0) {
+            wfCanPickConsonant = false;
+            sfx.lose();
+            document.getElementById('wf-status').textContent = '⏭️ LOSE A TURN — Rival steps up to the podium!';
+            updateWfUI();
+            wfRivalTakeTurn('Losing a Turn');
+            return;
+          }
+
+          wfCurrentWedge = wedge.val;
+          wfCanPickConsonant = true;
+          document.getElementById('wf-status').textContent = `Wheel lands on ${wedge.label}! Pick a consonant on the keyboard!`;
+          updateWfUI();
+        }, 850);
+      }
+    }, 26);
+  }
+
+  function wfGuessConsonant(letter) {
+    if (!wfCanPickConsonant || wfRevealed.has(letter)) return;
+    wfRevealed.add(letter);
+    wfCanPickConsonant = false;
+    const hits = wfCurrent.phrase.split('').filter(c => c === letter).length;
+
+    if (hits > 0) {
+      const earned = hits * wfCurrentWedge;
+      wfPot += earned;
+      sfx.win();
+      document.getElementById('wf-status').textContent = `Found ${hits} "${letter}"! +$${earned} added to Round Pot! Spin again, Buy a Vowel, or Solve!`;
+      updateWfUI();
+    } else {
+      sfx.lose();
+      document.getElementById('wf-status').textContent = `No "${letter}" on the board — Rival takes a turn!`;
+      updateWfUI();
+      wfRivalTakeTurn(`missing "${letter}"`);
+    }
+  }
+
+  function wfBuyVowel() {
+    const unrevealedVowels = [...VOWELS].filter(v => !wfRevealed.has(v));
+    if (!unrevealedVowels.length) { document.getElementById('wf-status').textContent = 'All vowels already purchased!'; return; }
+    if (wfPot >= 250) wfPot -= 250;
+    else if (chips >= 250) updateChips(-250);
+    else { document.getElementById('wf-status').textContent = 'Need $250 in Round Pot or Stack to buy a vowel!'; return; }
+
+    const pick = unrevealedVowels.find(v => wfCurrent.phrase.includes(v)) || unrevealedVowels[0];
+    wfRevealed.add(pick);
+    const hits = wfCurrent.phrase.split('').filter(c => c === pick).length;
+    sfx.chip();
+    document.getElementById('wf-status').textContent = `Bought vowel "${pick}" (${hits} on board)!`;
+    updateWfUI();
+  }
+
+  function wfSolvePuzzle() {
+    const guess = (document.getElementById('wf-solve-input').value || '').trim().toUpperCase();
+    if (!guess) { document.getElementById('wf-status').textContent = 'Type your full solution in the box first!'; return; }
+    if (guess === wfCurrent.phrase) {
+      wfCurrent.phrase.split('').forEach(c => { if (c !== ' ') wfRevealed.add(c); });
+      const totalWin = wfPot + 1000;
+      const tix = awardTableWin(totalWin, 100, 'wf');
+      sfx.win(); triggerCoinShower();
+      document.getElementById('wf-status').textContent = `🎉 SOLVED! You bank $${totalWin.toLocaleString()} (+🎟️ ${tix} Tickets)!`;
+      triggerRandomBanter('win');
+      updateWfUI();
+    } else {
+      sfx.lose();
+      document.getElementById('wf-status').textContent = `"${guess}" is incorrect — Rival takes a turn!`;
+      wfRivalTakeTurn('a missed solve');
+    }
+  }
+
+  function wfRivalTakeTurn(reasonText) {
+    const rival = getTableRival('wf');
+    const wedge = WF_WEDGES[Math.floor(Math.random() * 5)];
+    const consonants = 'BCDFGHJKLMNPQRSTVWXYZ'.split('').filter(c => !wfRevealed.has(c));
+    if (!consonants.length) return;
+    const pick = consonants[Math.floor(Math.random() * consonants.length)];
+    wfRevealed.add(pick);
+    const hits = wfCurrent.phrase.split('').filter(c => c === pick).length;
+
+    if (hits > 0) {
+      const earned = hits * wedge.val;
+      rival.stack += earned;
+      setRivalTurn('wf', `Stepped up after ${reasonText}, spun <strong>${wedge.label}</strong> &amp; found ${hits} "${pick}" (+$${earned})! Now back to you!`, {
+        badge: `FOUND "${pick}"`, mood: 'win',
+        visual: `<div class="wf-tile revealed" style="width:26px;height:30px;">${pick}</div><strong style="font-size:11px;color:#4ade80;">+$${earned}</strong>`
+      });
+    } else {
+      rival.stack = Math.max(0, rival.stack - 100);
+      setRivalTurn('wf', `Spun <strong>${wedge.label}</strong> &amp; guessed "${pick}" (0 on board) — passed the wheel back to you!`, {
+        badge: `MISSED "${pick}"`, mood: 'lose',
+        visual: `<div class="wf-tile blank" style="width:26px;height:30px;color:#f87171;">${pick}</div><strong style="font-size:11px;color:#f87171;">0 Hits</strong>`
+      });
+    }
+    updateHUD();
+    updateWfUI();
+  }
+
+  /* =========================================================
+11. 1924 SPEAKEASY BAR & PRIZE CAGE
+     ========================================================= */
+  const BAR_MENU = [
+    { id: 'fizz', name: '1924 Velvet Gin Fizz', price: 35, style: 'fizz', desc: '2 refreshing sips · +1 Comp Ticket' },
+    { id: 'bourbon', name: 'Kentucky Reserve Neat', price: 65, style: 'bourbon', desc: '2 bold sips · +2 Comp Tickets & +15 Rowdiness' },
+    { id: 'round', name: 'Buy a Round for the Booth', price: 150, style: 'round', desc: 'Cheers the regulars! +5 Comp Tickets & +35 Rowdiness' }
+  ];
+
+  function triggerBarAnimation(animClass, spawnBubbles = true) {
+    const vessel = document.getElementById('bar-vessel');
+    const shaker = document.getElementById('bar-shaker');
+    const cup = document.getElementById('bar-cup');
+    if (vessel && animClass) {
+      vessel.classList.remove('pouring', 'sipping', 'toasting');
+      void vessel.offsetWidth;
+      vessel.classList.add(animClass);
+    }
+    if (shaker && animClass === 'pouring') {
+      shaker.classList.remove('shaking');
+      void shaker.offsetWidth;
+      shaker.classList.add('shaking');
+    }
+    if (cup && spawnBubbles) {
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          const b = document.createElement('span');
+          b.className = 'bar-bubble';
+          b.style.left = `${6 + Math.random() * 28}px`;
+          cup.appendChild(b);
+          setTimeout(() => b.remove(), 1450);
+        }, i * 75);
+      }
+    }
+  }
+
+  function updateBarStageVisual() {
+    const liq = document.getElementById('bar-liquid');
+    const title = document.getElementById('bar-status-title');
+    const sub = document.getElementById('bar-status-sub');
+    if (!liq || !title || !sub) return;
+    if (!currentDrink) {
+      liq.style.height = '0%';
+      liq.className = 'cocktail-liquid';
+      title.textContent = 'Brass Rail Counter · Glass Empty';
+      sub.textContent = 'Order a 1924 cocktail below to watch the bartender mix & pour!';
+    } else {
+      liq.style.height = currentDrink.sips === 2 ? '84%' : '44%';
+      liq.className = `cocktail-liquid ${currentDrink.style || 'fizz'}`;
+      title.textContent = `🍸 ${currentDrink.name} (${currentDrink.sips} ${currentDrink.sips === 1 ? 'Sip' : 'Sips'} Left)`;
+      sub.textContent = 'Effervescent and chilled — click Take a Sip or Clink & Toast!';
+    }
+  }
+
+  function renderBarMenu() {
+    document.getElementById('bar-menu-grid').innerHTML = BAR_MENU.map(item => `
+      <div class="shop-card">
+        <div>
+          <strong style="color:var(--brass-bright); font-size:13px;">🍸 ${item.name}</strong>
+          <p style="font-size:11px; color:var(--muted); margin-top:4px;">${item.desc}</p>
+        </div>
+        <button class="btn btn-primary" onclick="orderBarItem('${item.id}')">Order ($${item.price})</button>
+      </div>
+    `).join('');
+    updateBarStageVisual();
+  }
+
+  function orderBarItem(id) {
+    const item = BAR_MENU.find(i => i.id === id);
+    if (!item || chips < item.price) return;
+    updateChips(-item.price);
+    playerDrinksOrdered += (id === 'round' ? 3 : 1);
+    sfx.barBell();
+    if (id === 'round') {
+      compTickets += 5;
+      adjustRowdiness(35);
+      currentDrink = { name: 'Booth Champagne Toast', sips: 2, style: 'round' };
+      triggerRandomBanter('win');
+      triggerBarAnimation('toasting', true);
+    } else {
+      currentDrink = { name: item.name, sips: 2, style: item.style };
+      compTickets += id === 'bourbon' ? 2 : 1;
+      adjustRowdiness(15);
+      triggerBarAnimation('pouring', true);
+    }
+    updateHUD();
+    updateBarStageVisual();
+    renderWalls();
+  }
+
+  function sipDrink() {
+    if (!currentDrink) {
+      triggerRandomBanter('bar');
+      return;
+    }
+    sfx.chip();
+    playTone(1120, 'sine', 0.14, 0.08);
+    currentDrink.sips--;
+    triggerBarAnimation('sipping', currentDrink.sips > 0);
+    if (currentDrink.sips <= 0) {
+      currentDrink = null;
+      triggerRandomBanter('bar');
+    }
+    updateHUD();
+    updateBarStageVisual();
+  }
+
+  function toastBooth() {
+    sfx.barBell();
+    triggerBarAnimation('toasting', true);
+    adjustRowdiness(10);
+    triggerRandomBanter('win');
+  }
+
+  const PRIZE_CATEGORIES = [
+    {
+      cat: 'Spirits & Smoke', icon: '🥃',
+      adjectives: ['1924 Kentucky', 'Smuggled Cuban', 'Bootlegger\'s', 'Velvet Reserve', 'Prohibition', 'Charred Oak', 'Midnight', 'Speakeasy'],
+      nouns: ['Cigar Box', 'Bourbon Decanter', 'Silver Flask', 'Briar Pipe', 'Crystal Snifter', 'Champagne Magnum', 'Brass Lighter', 'Bitters Bottle', 'Absinthe Spoon', 'Humidor']
+    },
+    {
+      cat: 'Pocket & Timepiece', icon: '⌚',
+      adjectives: ['Solid Brass', '24k Gold', 'Art Deco', 'Railroad', 'Engraved', 'Platinum', 'Jeweled', 'Grandfather'],
+      nouns: ['Pocket Watch', 'Chronograph', 'Cufflink Pair', 'Signet Ring', 'Tie Clasp', 'Monocle Chain', 'Compass Locket', 'Money Clip', 'Fountain Pen', 'Lapel Pin']
+    },
+    {
+      cat: 'Art Deco & Jazz', icon: '🎷',
+      adjectives: ['Gilded', 'Harlem Night', 'Mahogany', 'Velvet Lounge', 'Syncopated', 'Emerald', 'Bronze', 'Symphony'],
+      nouns: ['Tenor Saxophone', 'Victrola Horn', 'Vinyl Master Disc', 'Trumpet Mute', 'Chandelier', 'Tapestry', 'Deco Statue', 'Piano Bench', 'Velvet Curtain', 'Marquee Sign']
+    },
+    {
+      cat: 'High-Roller Curios', icon: '💎',
+      adjectives: ['Flawless', 'Monte Carlo', 'Imperial', 'Crimson', 'Ivory', 'Royal Flush', 'Lucky Seven', 'Diamond-Cut'],
+      nouns: ['Roulette Ball', 'Loaded Dice Set', 'Card Press', 'Poker Chip Case', 'Emerald Brooch', 'Pearl Strand', 'Sapphire Tiara', 'Gold Bullion Bar', 'Dealer Shoe', 'Trophy Cup']
+    },
+    {
+      cat: 'VIP Deeds & Keys', icon: '🗝️',
+      adjectives: ['Sovereign', 'Founders\'', 'Secret Cellar', 'Penthouse', 'Backroom', 'Velvet Parlor', 'Grand Salon', 'Immortal'],
+      nouns: ['Skeleton Key', 'Booth Deed', 'Vault Charter', 'Private Railcar', 'Yacht Title', 'Opera Box Pass', 'Cellar Ledger', 'Mansion Crest', 'Crown Seal', 'Parlor Ownership']
+    }
+  ];
+
+  const PRIZE_ITEMS = (() => {
+    const list = [];
+    let idx = 1;
+    for (let c = 0; c < PRIZE_CATEGORIES.length; c++) {
+      const group = PRIZE_CATEGORIES[c];
+      for (let i = 0; i < 40; i++) {
+        const adj = group.adjectives[i % group.adjectives.length];
+        const noun = group.nouns[Math.floor(i / 4) % group.nouns.length];
+        const tierTag = i >= 30 ? ' (Masterwork)' : (i >= 20 ? ' (Reserve)' : '');
+        const cost = Math.max(2, Math.round((c * 28 + i * 2.2 + 2)));
+        list.push({
+          id: `relic_${idx}`,
+          num: idx,
+          catIdx: c,
+          nounIdx: Math.floor(i / 4) % group.nouns.length,
+          adjIdx: i % group.adjectives.length,
+          category: group.cat,
+          icon: group.icon,
+          name: `#${idx} ${adj} ${noun}${tierTag}`,
+          cost
+        });
+        idx++;
+      }
+    }
+    return list;
+  })();
+
+  function renderPrizeArtSVG(p) {
+    const palettes = [
+      ['#e6c36a', '#b45309', '#f59e0b', '#fef3c7'],
+      ['#38bdf8', '#1d4ed8', '#93c5fd', '#eff6ff'],
+      ['#4ade80', '#15803d', '#86efac', '#f0fdf4'],
+      ['#f87171', '#991b1b', '#fca5a5', '#fef2f2'],
+      ['#c084fc', '#6b21a8', '#e9d5ff', '#faf5ff'],
+      ['#fb923c', '#9a3412', '#fed7aa', '#fff7ed'],
+      ['#2dd4bf', '#115e59', '#99f6e4', '#f0fdfa'],
+      ['#f472b6', '#9d174d', '#fbcfe8', '#fdf2f8']
+    ];
+    const [hi, dark, mid, glow] = palettes[(p.adjIdx + p.catIdx) % palettes.length];
+    const rot = ((p.num * 17) % 24) - 12;
+    const starCount = (p.num % 4) + 1;
+    let motif = '';
+
+    if (p.catIdx === 0) {
+      const forms = [
+        `<rect x="16" y="26" width="32" height="22" rx="3" fill="${dark}" stroke="${hi}" stroke-width="2"/><line x1="16" y1="33" x2="48" y2="33" stroke="${hi}" stroke-width="2"/><rect x="28" y="30" width="8" height="6" fill="${glow}"/>`,
+        `<path d="M26 14 H38 L42 26 V50 H22 V26 Z" fill="${mid}" fill-opacity="0.35" stroke="${hi}" stroke-width="2"/><rect x="28" y="9" width="8" height="5" fill="${hi}"/><rect x="24" y="34" width="16" height="14" fill="${dark}"/>`,
+        `<rect x="21" y="18" width="22" height="34" rx="5" fill="${dark}" stroke="${hi}" stroke-width="2"/><rect x="28" y="12" width="8" height="6" fill="${hi}"/><circle cx="32" cy="35" r="6" fill="none" stroke="${glow}" stroke-width="1.5"/>`,
+        `<path d="M16 40 Q24 48 34 40 L48 22 L44 19 L30 35 Q22 33 16 40 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/>`,
+        `<path d="M22 18 H42 L38 34 L32 38 L26 34 Z" fill="${mid}" fill-opacity="0.4" stroke="${hi}" stroke-width="2"/><line x1="32" y1="38" x2="32" y2="50" stroke="${hi}" stroke-width="2.5"/><line x1="23" y1="50" x2="41" y2="50" stroke="${hi}" stroke-width="2.5"/>`,
+        `<path d="M27 10 H37 L40 24 V52 H24 V24 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><rect x="25" y="31" width="14" height="10" fill="${hi}"/>`,
+        `<rect x="22" y="20" width="20" height="32" rx="3" fill="${dark}" stroke="${hi}" stroke-width="2"/><path d="M32 10 Q37 15 32 19 Q27 15 32 10 Z" fill="${glow}"/>`,
+        `<path d="M25 14 H39 L41 28 V50 H23 V28 Z" fill="${mid}" fill-opacity="0.3" stroke="${hi}" stroke-width="2"/><circle cx="32" cy="36" r="5" fill="${hi}"/>`,
+        `<line x1="16" y1="46" x2="48" y2="18" stroke="${hi}" stroke-width="3"/><ellipse cx="44" cy="22" rx="7" ry="4" transform="rotate(-40 44 22)" fill="${dark}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<rect x="14" y="24" width="36" height="24" rx="4" fill="${dark}" stroke="${hi}" stroke-width="2"/><path d="M14 24 L32 16 L50 24" fill="${mid}" stroke="${hi}" stroke-width="1.5"/>`
+      ];
+      motif = forms[p.nounIdx];
+    } else if (p.catIdx === 1) {
+      const forms = [
+        `<circle cx="32" cy="34" r="16" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><circle cx="32" cy="34" r="12" fill="${glow}"/><line x1="32" y1="34" x2="32" y2="25" stroke="#140d08" stroke-width="2"/><line x1="32" y1="34" x2="39" y2="34" stroke="#140d08" stroke-width="2"/><rect x="29" y="13" width="6" height="5" fill="${hi}"/>`,
+        `<rect x="24" y="10" width="16" height="44" rx="3" fill="${dark}" stroke="${hi}" stroke-width="1.8"/><circle cx="32" cy="32" r="11" fill="${glow}" stroke="${hi}" stroke-width="2"/><line x1="32" y1="32" x2="36" y2="26" stroke="#140d08" stroke-width="1.8"/>`,
+        `<rect x="16" y="24" width="13" height="13" rx="2" fill="${hi}" stroke="${glow}" stroke-width="1.5"/><rect x="35" y="27" width="13" height="13" rx="2" fill="${dark}" stroke="${hi}" stroke-width="1.5"/>`,
+        `<circle cx="32" cy="36" r="12" fill="none" stroke="${hi}" stroke-width="4"/><polygon points="32,16 39,23 32,29 25,23" fill="${glow}" stroke="${hi}" stroke-width="1.5"/>`,
+        `<rect x="15" y="29" width="34" height="6" rx="2" fill="${hi}"/><polygon points="32,24 38,32 32,40 26,32" fill="${dark}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<circle cx="30" cy="28" r="12" fill="${glow}" fill-opacity="0.2" stroke="${hi}" stroke-width="2.5"/><path d="M41 34 Q48 44 42 52" fill="none" stroke="${hi}" stroke-width="1.8"/>`,
+        `<polygon points="32,14 46,32 32,50 18,32" fill="${dark}" stroke="${hi}" stroke-width="2.2"/><polygon points="32,20 35,32 32,44 29,32" fill="${glow}"/>`,
+        `<path d="M22 16 H42 V44 Q32 52 22 44 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><text x="32" y="36" text-anchor="middle" fill="${glow}" font-size="14" font-weight="bold">$</text>`,
+        `<line x1="18" y1="48" x2="46" y2="16" stroke="${hi}" stroke-width="4" stroke-linecap="round"/><polygon points="46,16 50,12 43,13" fill="${glow}"/>`,
+        `<polygon points="32,14 37,25 49,26 40,34 42,46 32,40 22,46 24,34 15,26 27,25" fill="${hi}" stroke="${glow}" stroke-width="1.2"/>`
+      ];
+      motif = forms[p.nounIdx];
+    } else if (p.catIdx === 2) {
+      const forms = [
+        `<path d="M26 14 L34 44 Q38 50 44 44 L46 36" fill="none" stroke="${hi}" stroke-width="4" stroke-linecap="round"/><ellipse cx="45" cy="35" rx="5" ry="3" fill="${glow}"/>`,
+        `<path d="M20 44 H44 V50 H20 Z" fill="${dark}" stroke="${hi}" stroke-width="1.5"/><path d="M28 44 L44 18 Q50 26 42 36 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<circle cx="32" cy="32" r="18" fill="#111" stroke="${hi}" stroke-width="2"/><circle cx="32" cy="32" r="11" fill="none" stroke="${mid}" stroke-width="1"/><circle cx="32" cy="32" r="5" fill="${hi}"/>`,
+        `<path d="M16 32 H34 L48 22 V42 L34 32 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<line x1="32" y1="10" x2="32" y2="24" stroke="${hi}" stroke-width="2"/><path d="M16 26 H48 M20 34 H44" stroke="${hi}" stroke-width="2"/><circle cx="16" cy="26" r="3" fill="${glow}"/><circle cx="48" cy="26" r="3" fill="${glow}"/><circle cx="32" cy="38" r="4" fill="${glow}"/>`,
+        `<rect x="18" y="14" width="28" height="36" rx="2" fill="${dark}" stroke="${hi}" stroke-width="2"/><polygon points="32,20 40,32 32,44 24,32" fill="${mid}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<path d="M24 50 L28 22 L32 14 L36 22 L40 50 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<rect x="16" y="26" width="32" height="8" rx="2" fill="${dark}" stroke="${hi}" stroke-width="2"/><line x1="20" y1="34" x2="18" y2="48" stroke="${hi}" stroke-width="2.5"/><line x1="44" y1="34" x2="46" y2="48" stroke="${hi}" stroke-width="2.5"/>`,
+        `<path d="M16 14 Q24 32 16 50 H48 Q40 32 48 14 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/>`,
+        `<rect x="14" y="20" width="36" height="24" rx="4" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><text x="32" y="36" text-anchor="middle" fill="${glow}" font-size="11" font-weight="bold">1924</text>`
+      ];
+      motif = forms[p.nounIdx];
+    } else if (p.catIdx === 3) {
+      const forms = [
+        `<circle cx="32" cy="32" r="15" fill="${glow}" stroke="${hi}" stroke-width="2.5"/><circle cx="27" cy="27" r="4" fill="#fff" fill-opacity="0.7"/>`,
+        `<rect x="16" y="24" width="16" height="16" rx="3" fill="${glow}" stroke="${dark}" stroke-width="1.5"/><rect x="32" y="20" width="16" height="16" rx="3" fill="${hi}" stroke="${dark}" stroke-width="1.5"/><circle cx="24" cy="32" r="2" fill="${dark}"/><circle cx="40" cy="28" r="2" fill="${dark}"/>`,
+        `<rect x="20" y="16" width="24" height="32" rx="3" fill="${glow}" stroke="${hi}" stroke-width="2"/><text x="32" y="37" text-anchor="middle" fill="${dark}" font-size="18" font-weight="bold">♠</text>`,
+        `<circle cx="25" cy="34" r="11" fill="${dark}" stroke="${hi}" stroke-width="2.5" stroke-dasharray="3,2"/><circle cx="39" cy="30" r="11" fill="${mid}" stroke="${glow}" stroke-width="2.5" stroke-dasharray="3,2"/>`,
+        `<polygon points="32,16 44,32 32,48 20,32" fill="${mid}" stroke="${hi}" stroke-width="2.5"/><polygon points="32,22 39,32 32,42 25,32" fill="${glow}"/>`,
+        `<path d="M18 22 Q32 48 46 22" fill="none" stroke="${glow}" stroke-width="4" stroke-dasharray="4,3"/>`,
+        `<path d="M16 42 L20 24 L27 33 L32 20 L37 33 L44 24 L48 42 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<polygon points="16,42 22,26 42,26 48,42" fill="${hi}" stroke="${glow}" stroke-width="2"/><polygon points="22,26 26,20 46,20 42,26" fill="${glow}"/>`,
+        `<path d="M22 16 H42 L45 48 H19 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><rect x="26" y="22" width="12" height="18" fill="${glow}"/>`,
+        `<path d="M22 18 H42 L39 34 Q32 40 25 34 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/><rect x="29" y="38" width="6" height="8" fill="${hi}"/><rect x="23" y="46" width="18" height="4" fill="${hi}"/>`
+      ];
+      motif = forms[p.nounIdx];
+    } else {
+      const forms = [
+        `<circle cx="22" cy="32" r="8" fill="none" stroke="${hi}" stroke-width="3"/><line x1="30" y1="32" x2="49" y2="32" stroke="${hi}" stroke-width="3"/><line x1="42" y1="32" x2="42" y2="39" stroke="${hi}" stroke-width="2.5"/><line x1="47" y1="32" x2="47" y2="39" stroke="${hi}" stroke-width="2.5"/>`,
+        `<rect x="18" y="14" width="28" height="36" rx="2" fill="${glow}" stroke="${hi}" stroke-width="2"/><line x1="23" y1="22" x2="41" y2="22" stroke="${dark}" stroke-width="2"/><line x1="23" y1="28" x2="41" y2="28" stroke="${dark}" stroke-width="1.5"/><circle cx="37" cy="41" r="4" fill="${dark}"/>`,
+        `<rect x="16" y="18" width="32" height="28" rx="4" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="none" stroke="${glow}" stroke-width="2"/>`,
+        `<rect x="14" y="24" width="36" height="16" rx="3" fill="${dark}" stroke="${hi}" stroke-width="2"/><circle cx="22" cy="42" r="3.5" fill="${hi}"/><circle cx="42" cy="42" r="3.5" fill="${hi}"/>`,
+        `<path d="M14 36 H50 L44 46 H20 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><polygon points="28,36 28,20 40,36" fill="${glow}"/>`,
+        `<rect x="15" y="21" width="34" height="22" rx="3" fill="${hi}" stroke="${glow}" stroke-width="2"/><text x="32" y="36" text-anchor="middle" fill="${dark}" font-size="11" font-weight="bold">VIP</text>`,
+        `<rect x="19" y="15" width="26" height="34" rx="2" fill="${dark}" stroke="${hi}" stroke-width="2"/><line x1="24" y1="15" x2="24" y2="49" stroke="${hi}" stroke-width="2"/>`,
+        `<path d="M20 16 H44 V34 Q32 48 20 34 Z" fill="${dark}" stroke="${hi}" stroke-width="2.2"/><polygon points="32,22 37,30 32,38 27,30" fill="${glow}"/>`,
+        `<circle cx="32" cy="32" r="14" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><polygon points="32,21 35,29 43,29 37,34 39,42 32,37 25,42 27,34 21,29 29,29" fill="${glow}"/>`,
+        `<path d="M16 44 L20 22 L28 32 L32 18 L36 32 L44 22 L48 44 Z" fill="${glow}" stroke="${hi}" stroke-width="2"/>`
+      ];
+      motif = forms[p.nounIdx];
+    }
+
+    const sparkles = Array.from({ length: starCount }, (_, s) => {
+      const sx = 10 + ((p.num * (s + 3) * 19) % 44);
+      const sy = 10 + ((p.num * (s + 5) * 13) % 44);
+      return `<circle cx="${sx}" cy="${sy}" r="1.2" fill="${glow}" opacity="0.85"/>`;
+    }).join('');
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <rect x="3" y="3" width="58" height="58" rx="10" fill="none" stroke="${hi}" stroke-opacity="0.35" stroke-width="1"/>
+      ${sparkles}
+      <g transform="rotate(${rot} 32 32)">${motif}</g>
+    </svg>`;
+    return svg;
+  }
+
+  function renderPrizeCage() {
+    const grid = document.getElementById('prize-cage-grid');
+    if (!grid) return;
+    const progEl = document.getElementById('prize-progress-count');
+    if (progEl) progEl.textContent = `${unlockedPrizes.size} / ${PRIZE_ITEMS.length} Relics`;
+
+    const catFilter = (document.getElementById('prize-cat-filter')?.value) || 'ALL';
+    const query = (document.getElementById('prize-search-input')?.value || '').trim().toLowerCase();
+    const affordableOnly = Boolean(document.getElementById('prize-affordable-only')?.checked);
+
+    const filtered = PRIZE_ITEMS.filter(p => {
+      if (catFilter !== 'ALL' && p.category !== catFilter) return false;
+      if (query && !p.name.toLowerCase().includes(query) && !p.category.toLowerCase().includes(query)) return false;
+      if (affordableOnly && !unlockedPrizes.has(p.id) && compTickets < p.cost) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--muted); font-size:12px;">No relics match your current filter.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const owned = unlockedPrizes.has(p.id);
+      return `<div class="shop-card ${owned ? 'owned-relic' : ''}">
+        <div class="prize-art-frame">${renderPrizeArtSVG(p)}</div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; color:var(--muted); margin-bottom:2px;">
+            <span>${p.category}</span>
+            <span>🎟️ ${p.cost}</span>
+          </div>
+          <strong style="color:${owned ? '#4ade80' : 'var(--brass-bright)'}; font-size:12px;">${p.name}</strong>
+        </div>
+        <button class="btn ${owned ? '' : 'btn-primary'}" ${owned || compTickets < p.cost ? 'disabled' : ''} onclick="redeemPrize('${p.id}', ${p.cost})">
+          ${owned ? 'In Trophy Vault ✓' : `Redeem (🎟️ ${p.cost})`}
+        </button>
+      </div>`;
+    }).join('');
+  }
+
+  function redeemPrize(id, cost) {
+    if (compTickets < cost || unlockedPrizes.has(id)) return;
+    compTickets -= cost;
+    unlockedPrizes.add(id);
+    sfx.win();
+    triggerCoinShower();
+    updateHUD();
+    renderPrizeCage();
+  }
+
+  /* =========================================================
+     WALL OF FAME (TOP 3 DRINKERS) & SECRET WALL OF SHAME (ATM)
+     ========================================================= */
+  const FAME_RIVALS = [
+    { name: 'Velvet Vivian', role: 'Champagne Socialite', drinks: 7, avatar: renderPortraitSVG({ bg: '#7f1d1d', skin: '#f5d0b5', hairStyle: 'waves', hairColor: '#d4a84f', hat: 'cloche', glasses: 'none', facial: 'pearls', tie: '#b45309' }) },
+    { name: 'Buster O\'Malley', role: 'Brass Rail Regular', drinks: 4, avatar: renderPortraitSVG({ bg: '#2c1d13', skin: '#e6b38a', hairStyle: 'crop', hairColor: '#8c4a27', hat: 'newsboy', glasses: 'none', facial: 'stache', tie: '#15803d' }) },
+    { name: 'Duchess Pearl', role: 'Midnight Patron', drinks: 2, avatar: renderPortraitSVG({ bg: '#1e3a8a', skin: '#c68656', hairStyle: 'bob', hairColor: '#1b1410', hat: 'none', glasses: 'wire', facial: 'pearls', tie: '#6b21a8' }) }
+  ];
+
+  const SHAME_RIVALS = [
+    { name: 'Slippery Sal', role: 'Chronic Marker Borrower', withdrawn: 2500, avatar: renderPortraitSVG({ bg: '#2c1d13', skin: '#e6b38a', hairStyle: 'bald', hairColor: '#1b1410', hat: 'fedora', glasses: 'shades', facial: 'stache', tie: '#991b1b' }) },
+    { name: 'Tin-Cup Tommy', role: 'Cage Regular', withdrawn: 1500, avatar: renderPortraitSVG({ bg: '#14532d', skin: '#f5d0b5', hairStyle: 'crop', hairColor: '#3d2618', hat: 'none', glasses: 'wire', facial: 'none', tie: '#1d4ed8' }) },
+    { name: 'Broke-Pocket Pete', role: 'IOU Collector', withdrawn: 500, avatar: renderPortraitSVG({ bg: '#78350f', skin: '#8d5524', hairStyle: 'pomp', hairColor: '#1b1410', hat: 'boater', glasses: 'monocle', facial: 'beard', tie: '#b45309' }) }
+  ];
+
+  function promptSetUsernameForFame() {
+    toggleDrawer('avatar-drawer');
+    const nameInput = document.getElementById('st-name');
+    if (nameInput) {
+      nameInput.focus();
+      nameInput.select();
+    }
+  }
+
+  function renderWalls() {
+    const fameList = document.getElementById('wall-of-fame-list');
+    const shameList = document.getElementById('wall-of-shame-list');
+    const noteEl = document.getElementById('fame-eligibility-note');
+    if (!fameList || !shameList) return;
+
+    if (noteEl) {
+      if (hasCustomUsername) {
+        noteEl.innerHTML = `Registered as <strong style="color:var(--brass-bright);">${playerProfile.name}</strong> (${playerDrinksOrdered} drinks poured) — eligible for the Top 3 plaques!`;
+      } else {
+        noteEl.innerHTML = `Playing anonymously as <em>Ace High-Roller</em> (${playerDrinksOrdered} drinks). <button class="btn" style="padding:2px 7px; font-size:10px; margin-left:4px;" onclick="promptSetUsernameForFame()">Set Username to Qualify</button>`;
+      }
+    }
+
+    const famePool = [...FAME_RIVALS];
+    if (hasCustomUsername && playerDrinksOrdered > 0) {
+      famePool.push({
+        name: playerProfile.name,
+        role: playerProfile.role,
+        drinks: playerDrinksOrdered,
+        avatar: playerProfile.avatar,
+        isYou: true
+      });
+    }
+    const topDrinkers = famePool.sort((a, b) => b.drinks - a.drinks).slice(0, 3);
+    const medals = ['🥇 #1', '🥈 #2', '🥉 #3'];
+
+    fameList.innerHTML = topDrinkers.map((entry, idx) => `
+      <div class="plaque-card ${entry.isYou ? 'is-you' : ''}">
+        <div class="plaque-left">
+          <strong style="color:var(--brass-bright); font-size:12px; width:38px;">${medals[idx]}</strong>
+          <img src="${entry.avatar}" alt="${entry.name}" />
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:bold; color:var(--ivory); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${entry.name} ${entry.isYou ? '(YOU)' : ''}</div>
+            <div style="font-size:10px; color:var(--muted);">${entry.role}</div>
+          </div>
+        </div>
+        <strong style="color:#4ade80; font-size:12px; white-space:nowrap;">🍸 ${entry.drinks} Drinks</strong>
+      </div>
+    `).join('');
+
+    const shamePool = [...SHAME_RIVALS];
+    if (playerAtmWithdrawn > 0) {
+      shamePool.push({
+        name: playerProfile.name,
+        role: hasCustomUsername ? playerProfile.role : 'Anonymous Marker Borrower',
+        withdrawn: playerAtmWithdrawn,
+        avatar: playerProfile.avatar,
+        isYou: true
+      });
+    }
+    const topWithdrawers = shamePool.sort((a, b) => b.withdrawn - a.withdrawn).slice(0, 3);
+    const shameBadges = ['💀 #1', '⛓️ #2', '📉 #3'];
+
+    shameList.innerHTML = topWithdrawers.map((entry, idx) => `
+      <div class="plaque-card ${entry.isYou ? 'is-you' : ''}">
+        <div class="plaque-left">
+          <strong style="color:#f87171; font-size:12px; width:38px;">${shameBadges[idx]}</strong>
+          <img src="${entry.avatar}" alt="${entry.name}" />
+          <div style="min-width:0;">
+            <div style="font-size:12px; font-weight:bold; color:var(--ivory); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${entry.name} ${entry.isYou ? '(YOU)' : ''}</div>
+            <div style="font-size:10px; color:#fca5a5;">${entry.role}</div>
+          </div>
+        </div>
+        <strong style="color:#f87171; font-size:12px; white-space:nowrap;">🏧 $${entry.withdrawn.toLocaleString()}</strong>
+      </div>
+    `).join('');
+  }
+
+  /* =========================================================
+     STEP 2: AUTONOMOUS BOOTH CROSS-TALK & IDLE BLINKS
+     ========================================================= */
+  const CROSS_TALK_PAIRS = [
+    (a, b) => [`"${b.name}, I swear the dealer's shoe has a tell tonight."`, `"Keep talking like that, ${a.name}, and you'll buy the next round."`],
+    (a, b) => [`"Tell me you saw that bet ${b.name} just tried to sneak onto the felt."`, `"Hey, ${a.name}, that was pure 1924 strategy—don't hate."`],
+    (a, b) => [`"My stack's looking a little thin, ${b.name}..."`, `"Don't look at me, ${a.name}—the house doesn't take IOUs from regulars."`],
+    (a, b) => [`"I'm telling you, ${b.name}, this joint has got serious atmosphere tonight."`, `"Just mind your chips, ${a.name}, before somebody cleans out your seat."`]
+  ];
+
+  function triggerAutonomousCrossTalk() {
+    if (!NPCS || NPCS.length < 2) return;
+    if (document.querySelector('.drawer-panel:not(.hidden)')) return;
+
+    const firstIdx = Math.floor(Math.random() * NPCS.length);
+    let secondIdx = Math.floor(Math.random() * (NPCS.length - 1));
+    if (secondIdx >= firstIdx) secondIdx++;
+
+    const speakerA = NPCS[firstIdx];
+    const speakerB = NPCS[secondIdx];
+    if (!speakerA || !speakerB || speakerA.stack <= 0) return;
+
+    const [lineA, lineB] = CROSS_TALK_PAIRS[Math.floor(Math.random() * CROSS_TALK_PAIRS.length)](speakerA, speakerB);
+    const avatarEl = document.getElementById('banter-avatar');
+    const speakerEl = document.getElementById('banter-speaker');
+    const quoteEl = document.getElementById('banter-quote');
+    if (!avatarEl || !speakerEl || !quoteEl) return;
+
+    avatarEl.src = speakerA.avatar;
+    speakerEl.textContent = `${speakerA.name} · ${speakerA.role}`;
+    quoteEl.textContent = lineA;
+    renderRegulars(firstIdx);
+
+    if (speakerB.stack > 0) {
+      setTimeout(() => {
+        avatarEl.src = speakerB.avatar;
+        speakerEl.textContent = `${speakerB.name} · ${speakerB.role}`;
+        quoteEl.textContent = lineB;
+        renderRegulars(secondIdx);
+      }, 2400);
+    }
+  }
+
+  function triggerRandomSeatBlink() {
+    const seats = document.querySelectorAll('.npc-seat:not(.busted-out)');
+    if (!seats.length) return;
+    const seat = seats[Math.floor(Math.random() * seats.length)];
+    seat.classList.remove('blinking');
+    void seat.offsetWidth;
+    seat.classList.add('blinking');
+    setTimeout(() => seat.classList.remove('blinking'), 300);
+  }
+
+  setInterval(triggerAutonomousCrossTalk, 11000);
+  setInterval(triggerRandomSeatBlink, 2600);
+
+  /* =========================================================
+12. MASTER INITIALIZATION
+     ========================================================= */
+  function renderAllUI() {
+    updateHUD();
+    renderRegulars();
+    renderAllOutbetBars();
+    renderAllRivalTurnStrips();
+    renderAllWagerVisuals();
+    renderDerbyUI();
+    renderBarMenu();
+    renderPrizeCage();
+    renderWalls();
+    drawPlinkoBoard();
+    renderDieFace('cr-d1', 1);
+    renderDieFace('cr-d2', 6);
+    renderDieFace('sb-d1', 2);
+    renderDieFace('sb-d2', 4);
+    renderDieFace('sb-d3', 5);
+  }
+
+  try {
+    buildRouletteFeltGrid();
+    buildFloorMap();
+    randomizeAllRegulars();
+    wfNewPuzzle();
+  } catch (err) {
+    console.error('Parlor startup error:', err);
+  }
+</script>
+
+<!-- Step 1: Speakeasy Smoke & Dust Particle Engine -->
+<script>
+  (() => {
+    const canvas = document.getElementById('speakeasy-atmosphere');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width, height;
+    const particles = [];
+    const PARTICLE_COUNT = 42;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class SpeakeasyParticle {
+      constructor(isSmoke) {
+        this.isSmoke = isSmoke;
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.x = Math.random() * width;
+        this.y = initial ? Math.random() * height : height + 40;
+        this.size = this.isSmoke ? 45 + Math.random() * 75 : 1 + Math.random() * 2.2;
+        this.speedY = this.isSmoke ? -(0.12 + Math.random() * 0.25) : -(0.05 + Math.random() * 0.15);
+        this.driftX = (Math.random() - 0.5) * 0.25;
+        this.alpha = this.isSmoke ? 0.015 + Math.random() * 0.025 : 0.15 + Math.random() * 0.35;
+        this.phase = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        this.phase += 0.01;
+        this.y += this.speedY;
+        this.x += this.driftX + Math.sin(this.phase) * 0.15;
+
+        if (this.y < -100 || this.x < -100 || this.x > width + 100) {
+          this.reset();
+        }
+      }
+
+      draw() {
+        ctx.beginPath();
+        if (this.isSmoke) {
+          const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+          grad.addColorStop(0, `rgba(215, 205, 190, ${this.alpha})`);
+          grad.addColorStop(1, 'rgba(215, 205, 190, 0)');
+          ctx.fillStyle = grad;
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        } else {
+          ctx.fillStyle = `rgba(230, 195, 106, ${this.alpha})`;
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push(new SpeakeasyParticle(i < 12));
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.update();
+        p.draw();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  })();
+</script>
+</body>
+</html>
