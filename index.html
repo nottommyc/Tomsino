@@ -1057,6 +1057,66 @@
     gap: 10px;
   }
 
+  .prize-grid {
+    max-height: 440px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .shop-card {
+    background: linear-gradient(180deg, #1f130c 0%, #130b07 100%);
+    border: 1px solid rgba(201, 162, 75, 0.45);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .shop-card.owned-relic {
+    border-color: #4ade80;
+    background: linear-gradient(180deg, #13261a 0%, #0c1710 100%);
+  }
+
+  .prize-art-frame {
+    width: 100%;
+    height: 76px;
+    border-radius: 8px;
+    border: 1px solid rgba(201, 162, 75, 0.45);
+    background: radial-gradient(circle at center, #261810 0%, #0d0805 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .shop-card.owned-relic .prize-art-frame {
+    border-color: #4ade80;
+  }
+
+  .prize-art-frame svg {
+    width: 68px;
+    height: 68px;
+    display: block;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+  }
+
+  .prize-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    background: rgba(14, 9, 6, 0.72);
+    border: 1px solid rgba(201, 162, 75, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
   /* WALL OF FAME & SECRET WALL OF SHAME */
   .walls-split {
     display: grid;
@@ -1808,8 +1868,24 @@
       <!-- 15. PRIZE CAGE -->
       <div class="game-panel" id="panel-prize">
         <div class="table-head">
-          <h2>🏆 1924 Prize Cage &amp; Relics</h2>
-          <span style="font-size:11.5px; color:var(--brass-bright);">Redeem Comp Tickets earned from out-betting rivals!</span>
+          <h2>🏆 1924 Prize Cage &amp; 200-Relic Vault</h2>
+          <span style="font-size:11.5px; color:var(--brass-bright);">Collection: <strong id="prize-progress-count">0 / 200 Relics</strong></span>
+        </div>
+        <div class="prize-toolbar">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <select class="floor-select" id="prize-cat-filter" onchange="renderPrizeCage()" style="font-size:11.5px; padding:4px 8px;">
+              <option value="ALL">All 200 Vault Relics</option>
+              <option value="Spirits &amp; Smoke">🥃 Spirits &amp; Smoke (1–40)</option>
+              <option value="Pocket &amp; Timepiece">⌚ Pocket &amp; Timepieces (41–80)</option>
+              <option value="Art Deco &amp; Jazz">🎷 Art Deco &amp; Jazz (81–120)</option>
+              <option value="High-Roller Curios">💎 High-Roller Curios (121–160)</option>
+              <option value="VIP Deeds &amp; Keys">🗝️ VIP Deeds &amp; Keys (161–200)</option>
+            </select>
+            <input id="prize-search-input" oninput="renderPrizeCage()" placeholder="Search 200 relics..." style="background:#140c08;color:var(--ivory);border:1px solid var(--brass);border-radius:5px;padding:4px 8px;font-family:inherit;font-size:11.5px;" />
+          </div>
+          <label style="font-size:11px; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="prize-affordable-only" onchange="renderPrizeCage()" /> Affordable Only
+          </label>
         </div>
         <div class="prize-grid" id="prize-cage-grid"></div>
       </div>
@@ -3980,23 +4056,204 @@
     triggerRandomBanter('win');
   }
 
-  const PRIZE_ITEMS = [
-    { id: 'cigar', name: 'Cuban Reserve Cigar Box', cost: 5 },
-    { id: 'watch', name: 'Solid Brass Pocket Watch', cost: 15 },
-    { id: 'victrola', name: '1924 Mahogany Victrola', cost: 30 },
-    { id: 'deed', name: 'VIP Backroom Booth Deed', cost: 60 }
+  const PRIZE_CATEGORIES = [
+    {
+      cat: 'Spirits & Smoke', icon: '🥃',
+      adjectives: ['1924 Kentucky', 'Smuggled Cuban', 'Bootlegger\'s', 'Velvet Reserve', 'Prohibition', 'Charred Oak', 'Midnight', 'Speakeasy'],
+      nouns: ['Cigar Box', 'Bourbon Decanter', 'Silver Flask', 'Briar Pipe', 'Crystal Snifter', 'Champagne Magnum', 'Brass Lighter', 'Bitters Bottle', 'Absinthe Spoon', 'Humidor']
+    },
+    {
+      cat: 'Pocket & Timepiece', icon: '⌚',
+      adjectives: ['Solid Brass', '24k Gold', 'Art Deco', 'Railroad', 'Engraved', 'Platinum', 'Jeweled', 'Grandfather'],
+      nouns: ['Pocket Watch', 'Chronograph', 'Cufflink Pair', 'Signet Ring', 'Tie Clasp', 'Monocle Chain', 'Compass Locket', 'Money Clip', 'Fountain Pen', 'Lapel Pin']
+    },
+    {
+      cat: 'Art Deco & Jazz', icon: '🎷',
+      adjectives: ['Gilded', 'Harlem Night', 'Mahogany', 'Velvet Lounge', 'Syncopated', 'Emerald', 'Bronze', 'Symphony'],
+      nouns: ['Tenor Saxophone', 'Victrola Horn', 'Vinyl Master Disc', 'Trumpet Mute', 'Chandelier', 'Tapestry', 'Deco Statue', 'Piano Bench', 'Velvet Curtain', 'Marquee Sign']
+    },
+    {
+      cat: 'High-Roller Curios', icon: '💎',
+      adjectives: ['Flawless', 'Monte Carlo', 'Imperial', 'Crimson', 'Ivory', 'Royal Flush', 'Lucky Seven', 'Diamond-Cut'],
+      nouns: ['Roulette Ball', 'Loaded Dice Set', 'Card Press', 'Poker Chip Case', 'Emerald Brooch', 'Pearl Strand', 'Sapphire Tiara', 'Gold Bullion Bar', 'Dealer Shoe', 'Trophy Cup']
+    },
+    {
+      cat: 'VIP Deeds & Keys', icon: '🗝️',
+      adjectives: ['Sovereign', 'Founders\'', 'Secret Cellar', 'Penthouse', 'Backroom', 'Velvet Parlor', 'Grand Salon', 'Immortal'],
+      nouns: ['Skeleton Key', 'Booth Deed', 'Vault Charter', 'Private Railcar', 'Yacht Title', 'Opera Box Pass', 'Cellar Ledger', 'Mansion Crest', 'Crown Seal', 'Parlor Ownership']
+    }
   ];
 
+  const PRIZE_ITEMS = (() => {
+    const list = [];
+    let idx = 1;
+    for (let c = 0; c < PRIZE_CATEGORIES.length; c++) {
+      const group = PRIZE_CATEGORIES[c];
+      for (let i = 0; i < 40; i++) {
+        const adj = group.adjectives[i % group.adjectives.length];
+        const noun = group.nouns[Math.floor(i / 4) % group.nouns.length];
+        const tierTag = i >= 30 ? ' (Masterwork)' : (i >= 20 ? ' (Reserve)' : '');
+        const cost = Math.max(2, Math.round((c * 28 + i * 2.2 + 2)));
+        list.push({
+          id: `relic_${idx}`,
+          num: idx,
+          catIdx: c,
+          nounIdx: Math.floor(i / 4) % group.nouns.length,
+          adjIdx: i % group.adjectives.length,
+          category: group.cat,
+          icon: group.icon,
+          name: `#${idx} ${adj} ${noun}${tierTag}`,
+          cost
+        });
+        idx++;
+      }
+    }
+    return list;
+  })();
+
+  function renderPrizeArtSVG(p) {
+    const palettes = [
+      ['#e6c36a', '#b45309', '#f59e0b', '#fef3c7'],
+      ['#38bdf8', '#1d4ed8', '#93c5fd', '#eff6ff'],
+      ['#4ade80', '#15803d', '#86efac', '#f0fdf4'],
+      ['#f87171', '#991b1b', '#fca5a5', '#fef2f2'],
+      ['#c084fc', '#6b21a8', '#e9d5ff', '#faf5ff'],
+      ['#fb923c', '#9a3412', '#fed7aa', '#fff7ed'],
+      ['#2dd4bf', '#115e59', '#99f6e4', '#f0fdfa'],
+      ['#f472b6', '#9d174d', '#fbcfe8', '#fdf2f8']
+    ];
+    const [hi, dark, mid, glow] = palettes[(p.adjIdx + p.catIdx) % palettes.length];
+    const rot = ((p.num * 17) % 24) - 12;
+    const starCount = (p.num % 4) + 1;
+    let motif = '';
+
+    // 50 unique noun silhouettes (5 categories x 10 nouns) + unique adjective colors & angles
+    if (p.catIdx === 0) {
+      // Spirits & Smoke
+      const forms = [
+        `<rect x="16" y="26" width="32" height="22" rx="3" fill="${dark}" stroke="${hi}" stroke-width="2"/><line x1="16" y1="33" x2="48" y2="33" stroke="${hi}" stroke-width="2"/><rect x="28" y="30" width="8" height="6" fill="${glow}"/>`,
+        `<path d="M26 14 H38 L42 26 V50 H22 V26 Z" fill="${mid}" fill-opacity="0.35" stroke="${hi}" stroke-width="2"/><rect x="28" y="9" width="8" height="5" fill="${hi}"/><rect x="24" y="34" width="16" height="14" fill="${dark}"/>`,
+        `<rect x="21" y="18" width="22" height="34" rx="5" fill="${dark}" stroke="${hi}" stroke-width="2"/><rect x="28" y="12" width="8" height="6" fill="${hi}"/><circle cx="32" cy="35" r="6" fill="none" stroke="${glow}" stroke-width="1.5"/>`,
+        `<path d="M16 40 Q24 48 34 40 L48 22 L44 19 L30 35 Q22 33 16 40 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/>`,
+        `<path d="M22 18 H42 L38 34 L32 38 L26 34 Z" fill="${mid}" fill-opacity="0.4" stroke="${hi}" stroke-width="2"/><line x1="32" y1="38" x2="32" y2="50" stroke="${hi}" stroke-width="2.5"/><line x1="23" y1="50" x2="41" y2="50" stroke="${hi}" stroke-width="2.5"/>`,
+        `<path d="M27 10 H37 L40 24 V52 H24 V24 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><rect x="25" y="31" width="14" height="10" fill="${hi}"/>`,
+        `<rect x="22" y="20" width="20" height="32" rx="3" fill="${dark}" stroke="${hi}" stroke-width="2"/><path d="M32 10 Q37 15 32 19 Q27 15 32 10 Z" fill="${glow}"/>`,
+        `<path d="M25 14 H39 L41 28 V50 H23 V28 Z" fill="${mid}" fill-opacity="0.3" stroke="${hi}" stroke-width="2"/><circle cx="32" cy="36" r="5" fill="${hi}"/>`,
+        `<line x1="16" y1="46" x2="48" y2="18" stroke="${hi}" stroke-width="3"/><ellipse cx="44" cy="22" rx="7" ry="4" transform="rotate(-40 44 22)" fill="${dark}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<rect x="14" y="24" width="36" height="24" rx="4" fill="${dark}" stroke="${hi}" stroke-width="2"/><path d="M14 24 L32 16 L50 24" fill="${mid}" stroke="${hi}" stroke-width="1.5"/>`
+      ];
+      motif = forms[p.nounIdx];
+    } else if (p.catIdx === 1) {
+      // Pocket & Timepieces
+      const forms = [
+        `<circle cx="32" cy="34" r="16" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><circle cx="32" cy="34" r="12" fill="${glow}"/><line x1="32" y1="34" x2="32" y2="25" stroke="#140d08" stroke-width="2"/><line x1="32" y1="34" x2="39" y2="34" stroke="#140d08" stroke-width="2"/><rect x="29" y="13" width="6" height="5" fill="${hi}"/>`,
+        `<rect x="24" y="10" width="16" height="44" rx="3" fill="${dark}" stroke="${hi}" stroke-width="1.8"/><circle cx="32" cy="32" r="11" fill="${glow}" stroke="${hi}" stroke-width="2"/><line x1="32" y1="32" x2="36" y2="26" stroke="#140d08" stroke-width="1.8"/>`,
+        `<rect x="16" y="24" width="13" height="13" rx="2" fill="${hi}" stroke="${glow}" stroke-width="1.5"/><rect x="35" y="27" width="13" height="13" rx="2" fill="${dark}" stroke="${hi}" stroke-width="1.5"/>`,
+        `<circle cx="32" cy="36" r="12" fill="none" stroke="${hi}" stroke-width="4"/><polygon points="32,16 39,23 32,29 25,23" fill="${glow}" stroke="${hi}" stroke-width="1.5"/>`,
+        `<rect x="15" y="29" width="34" height="6" rx="2" fill="${hi}"/><polygon points="32,24 38,32 32,40 26,32" fill="${dark}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<circle cx="30" cy="28" r="12" fill="${glow}" fill-opacity="0.2" stroke="${hi}" stroke-width="2.5"/><path d="M41 34 Q48 44 42 52" fill="none" stroke="${hi}" stroke-width="1.8"/>`,
+        `<polygon points="32,14 46,32 32,50 18,32" fill="${dark}" stroke="${hi}" stroke-width="2.2"/><polygon points="32,20 35,32 32,44 29,32" fill="${glow}"/>`,
+        `<path d="M22 16 H42 V44 Q32 52 22 44 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><text x="32" y="36" text-anchor="middle" fill="${glow}" font-size="14" font-weight="bold">$</text>`,
+        `<line x1="18" y1="48" x2="46" y2="16" stroke="${hi}" stroke-width="4" stroke-linecap="round"/><polygon points="46,16 50,12 43,13" fill="${glow}"/>`,
+        `<polygon points="32,14 37,25 49,26 40,34 42,46 32,40 22,46 24,34 15,26 27,25" fill="${hi}" stroke="${glow}" stroke-width="1.2"/>`
+      ];
+      motif = forms[p.nounIdx];
+    } else if (p.catIdx === 2) {
+      // Art Deco & Jazz
+      const forms = [
+        `<path d="M26 14 L34 44 Q38 50 44 44 L46 36" fill="none" stroke="${hi}" stroke-width="4" stroke-linecap="round"/><ellipse cx="45" cy="35" rx="5" ry="3" fill="${glow}"/>`,
+        `<path d="M20 44 H44 V50 H20 Z" fill="${dark}" stroke="${hi}" stroke-width="1.5"/><path d="M28 44 L44 18 Q50 26 42 36 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<circle cx="32" cy="32" r="18" fill="#111" stroke="${hi}" stroke-width="2"/><circle cx="32" cy="32" r="11" fill="none" stroke="${mid}" stroke-width="1"/><circle cx="32" cy="32" r="5" fill="${hi}"/>`,
+        `<path d="M16 32 H34 L48 22 V42 L34 32 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<line x1="32" y1="10" x2="32" y2="24" stroke="${hi}" stroke-width="2"/><path d="M16 26 H48 M20 34 H44" stroke="${hi}" stroke-width="2"/><circle cx="16" cy="26" r="3" fill="${glow}"/><circle cx="48" cy="26" r="3" fill="${glow}"/><circle cx="32" cy="38" r="4" fill="${glow}"/>`,
+        `<rect x="18" y="14" width="28" height="36" rx="2" fill="${dark}" stroke="${hi}" stroke-width="2"/><polygon points="32,20 40,32 32,44 24,32" fill="${mid}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<path d="M24 50 L28 22 L32 14 L36 22 L40 50 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<rect x="16" y="26" width="32" height="8" rx="2" fill="${dark}" stroke="${hi}" stroke-width="2"/><line x1="20" y1="34" x2="18" y2="48" stroke="${hi}" stroke-width="2.5"/><line x1="44" y1="34" x2="46" y2="48" stroke="${hi}" stroke-width="2.5"/>`,
+        `<path d="M16 14 Q24 32 16 50 H48 Q40 32 48 14 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/>`,
+        `<rect x="14" y="20" width="36" height="24" rx="4" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><text x="32" y="36" text-anchor="middle" fill="${glow}" font-size="11" font-weight="bold">1924</text>`
+      ];
+      motif = forms[p.nounIdx];
+    } else if (p.catIdx === 3) {
+      // High-Roller Curios
+      const forms = [
+        `<circle cx="32" cy="32" r="15" fill="${glow}" stroke="${hi}" stroke-width="2.5"/><circle cx="27" cy="27" r="4" fill="#fff" fill-opacity="0.7"/>`,
+        `<rect x="16" y="24" width="16" height="16" rx="3" fill="${glow}" stroke="${dark}" stroke-width="1.5"/><rect x="32" y="20" width="16" height="16" rx="3" fill="${hi}" stroke="${dark}" stroke-width="1.5"/><circle cx="24" cy="32" r="2" fill="${dark}"/><circle cx="40" cy="28" r="2" fill="${dark}"/>`,
+        `<rect x="20" y="16" width="24" height="32" rx="3" fill="${glow}" stroke="${hi}" stroke-width="2"/><text x="32" y="37" text-anchor="middle" fill="${dark}" font-size="18" font-weight="bold">♠</text>`,
+        `<circle cx="25" cy="34" r="11" fill="${dark}" stroke="${hi}" stroke-width="2.5" stroke-dasharray="3,2"/><circle cx="39" cy="30" r="11" fill="${mid}" stroke="${glow}" stroke-width="2.5" stroke-dasharray="3,2"/>`,
+        `<polygon points="32,16 44,32 32,48 20,32" fill="${mid}" stroke="${hi}" stroke-width="2.5"/><polygon points="32,22 39,32 32,42 25,32" fill="${glow}"/>`,
+        `<path d="M18 22 Q32 48 46 22" fill="none" stroke="${glow}" stroke-width="4" stroke-dasharray="4,3"/>`,
+        `<path d="M16 42 L20 24 L27 33 L32 20 L37 33 L44 24 L48 42 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/>`,
+        `<polygon points="16,42 22,26 42,26 48,42" fill="${hi}" stroke="${glow}" stroke-width="2"/><polygon points="22,26 26,20 46,20 42,26" fill="${glow}"/>`,
+        `<path d="M22 16 H42 L45 48 H19 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><rect x="26" y="22" width="12" height="18" fill="${glow}"/>`,
+        `<path d="M22 18 H42 L39 34 Q32 40 25 34 Z" fill="${hi}" stroke="${glow}" stroke-width="1.5"/><rect x="29" y="38" width="6" height="8" fill="${hi}"/><rect x="23" y="46" width="18" height="4" fill="${hi}"/>`
+      ];
+      motif = forms[p.nounIdx];
+    } else {
+      // VIP Deeds & Keys
+      const forms = [
+        `<circle cx="22" cy="32" r="8" fill="none" stroke="${hi}" stroke-width="3"/><line x1="30" y1="32" x2="49" y2="32" stroke="${hi}" stroke-width="3"/><line x1="42" y1="32" x2="42" y2="39" stroke="${hi}" stroke-width="2.5"/><line x1="47" y1="32" x2="47" y2="39" stroke="${hi}" stroke-width="2.5"/>`,
+        `<rect x="18" y="14" width="28" height="36" rx="2" fill="${glow}" stroke="${hi}" stroke-width="2"/><line x1="23" y1="22" x2="41" y2="22" stroke="${dark}" stroke-width="2"/><line x1="23" y1="28" x2="41" y2="28" stroke="${dark}" stroke-width="1.5"/><circle cx="37" cy="41" r="4" fill="${dark}"/>`,
+        `<rect x="16" y="18" width="32" height="28" rx="4" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="none" stroke="${glow}" stroke-width="2"/>`,
+        `<rect x="14" y="24" width="36" height="16" rx="3" fill="${dark}" stroke="${hi}" stroke-width="2"/><circle cx="22" cy="42" r="3.5" fill="${hi}"/><circle cx="42" cy="42" r="3.5" fill="${hi}"/>`,
+        `<path d="M14 36 H50 L44 46 H20 Z" fill="${dark}" stroke="${hi}" stroke-width="2"/><polygon points="28,36 28,20 40,36" fill="${glow}"/>`,
+        `<rect x="15" y="21" width="34" height="22" rx="3" fill="${hi}" stroke="${glow}" stroke-width="2"/><text x="32" y="36" text-anchor="middle" fill="${dark}" font-size="11" font-weight="bold">VIP</text>`,
+        `<rect x="19" y="15" width="26" height="34" rx="2" fill="${dark}" stroke="${hi}" stroke-width="2"/><line x1="24" y1="15" x2="24" y2="49" stroke="${hi}" stroke-width="2"/>`,
+        `<path d="M20 16 H44 V34 Q32 48 20 34 Z" fill="${dark}" stroke="${hi}" stroke-width="2.2"/><polygon points="32,22 37,30 32,38 27,30" fill="${glow}"/>`,
+        `<circle cx="32" cy="32" r="14" fill="${dark}" stroke="${hi}" stroke-width="2.5"/><polygon points="32,21 35,29 43,29 37,34 39,42 32,37 25,42 27,34 21,29 29,29" fill="${glow}"/>`,
+        `<path d="M16 44 L20 22 L28 32 L32 18 L36 32 L44 22 L48 44 Z" fill="${glow}" stroke="${hi}" stroke-width="2"/>`
+      ];
+      motif = forms[p.nounIdx];
+    }
+
+    const sparkles = Array.from({ length: starCount }, (_, s) => {
+      const sx = 10 + ((p.num * (s + 3) * 19) % 44);
+      const sy = 10 + ((p.num * (s + 5) * 13) % 44);
+      return `<circle cx="${sx}" cy="${sy}" r="1.2" fill="${glow}" opacity="0.85"/>`;
+    }).join('');
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+      <rect x="3" y="3" width="58" height="58" rx="10" fill="none" stroke="${hi}" stroke-opacity="0.35" stroke-width="1"/>
+      ${sparkles}
+      <g transform="rotate(${rot} 32 32)">${motif}</g>
+    </svg>`;
+    return svg;
+  }
+
   function renderPrizeCage() {
-    document.getElementById('prize-cage-grid').innerHTML = PRIZE_ITEMS.map(p => {
+    const grid = document.getElementById('prize-cage-grid');
+    if (!grid) return;
+    const progEl = document.getElementById('prize-progress-count');
+    if (progEl) progEl.textContent = `${unlockedPrizes.size} / ${PRIZE_ITEMS.length} Relics`;
+
+    const catFilter = (document.getElementById('prize-cat-filter')?.value) || 'ALL';
+    const query = (document.getElementById('prize-search-input')?.value || '').trim().toLowerCase();
+    const affordableOnly = Boolean(document.getElementById('prize-affordable-only')?.checked);
+
+    const filtered = PRIZE_ITEMS.filter(p => {
+      if (catFilter !== 'ALL' && p.category !== catFilter) return false;
+      if (query && !p.name.toLowerCase().includes(query) && !p.category.toLowerCase().includes(query)) return false;
+      if (affordableOnly && !unlockedPrizes.has(p.id) && compTickets < p.cost) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:var(--muted); font-size:12px;">No relics match your current filter.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
       const owned = unlockedPrizes.has(p.id);
-      return `<div class="shop-card">
+      return `<div class="shop-card ${owned ? 'owned-relic' : ''}">
+        <div class="prize-art-frame">${renderPrizeArtSVG(p)}</div>
         <div>
-          <strong style="color:var(--brass-bright); font-size:13px;">🏆 ${p.name}</strong>
-          <p style="font-size:11px; color:var(--muted); margin-top:4px;">Cost: 🎟️ ${p.cost} Comp Tickets</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; color:var(--muted); margin-bottom:2px;">
+            <span>${p.category}</span>
+            <span>🎟️ ${p.cost}</span>
+          </div>
+          <strong style="color:${owned ? '#4ade80' : 'var(--brass-bright)'}; font-size:12px;">${p.name}</strong>
         </div>
         <button class="btn ${owned ? '' : 'btn-primary'}" ${owned || compTickets < p.cost ? 'disabled' : ''} onclick="redeemPrize('${p.id}', ${p.cost})">
-          ${owned ? 'Owned ✓' : 'Redeem'}
+          ${owned ? 'In Trophy Vault ✓' : `Redeem (🎟️ ${p.cost})`}
         </button>
       </div>`;
     }).join('');
@@ -4007,6 +4264,7 @@
     compTickets -= cost;
     unlockedPrizes.add(id);
     sfx.win();
+    triggerCoinShower();
     updateHUD();
     renderPrizeCage();
   }
