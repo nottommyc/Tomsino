@@ -526,39 +526,62 @@
     margin: 0 auto;
     border-radius: 50%;
     border: 7px solid var(--brass-bright);
-    background: conic-gradient(
-      #15803d 0deg 10deg, #991b1b 10deg 20deg, #18181b 20deg 30deg,
-      #991b1b 30deg 40deg, #18181b 40deg 50deg, #991b1b 50deg 60deg,
-      #18181b 60deg 70deg, #991b1b 70deg 80deg, #18181b 80deg 90deg,
-      #991b1b 90deg 100deg, #18181b 100deg 110deg, #991b1b 110deg 120deg,
-      #18181b 120deg 130deg, #991b1b 130deg 140deg, #18181b 140deg 150deg,
-      #991b1b 150deg 160deg, #18181b 160deg 170deg, #991b1b 170deg 180deg,
-      #18181b 180deg 190deg, #991b1b 190deg 200deg, #18181b 200deg 210deg,
-      #991b1b 210deg 220deg, #18181b 220deg 230deg, #991b1b 230deg 240deg,
-      #18181b 240deg 250deg, #991b1b 250deg 260deg, #18181b 260deg 270deg,
-      #991b1b 270deg 280deg, #18181b 280deg 290deg, #991b1b 290deg 300deg,
-      #18181b 300deg 310deg, #991b1b 310deg 320deg, #18181b 320deg 330deg,
-      #991b1b 330deg 340deg, #18181b 340deg 350deg, #991b1b 350deg 360deg
-    );
+    background: radial-gradient(circle, #18110c 0%, #18110c 60%, #2a1a10 100%);
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     box-shadow: inset 0 0 22px rgba(0,0,0,0.9), 0 10px 24px rgba(0,0,0,0.75);
-    transition: transform 1.2s cubic-bezier(0.15, 0.85, 0.25, 1);
+  }
+  .rl-wheel-rotor {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    transition: transform 2.2s cubic-bezier(0.12, 0.85, 0.18, 1);
+  }
+  .rl-wheel-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+  }
+  .rl-ball-track {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: transform 2.2s cubic-bezier(0.14, 0.9, 0.22, 1);
+  }
+  .rl-ball {
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e5e7eb 65%, #9ca3af 100%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 6px rgba(255,255,255,0.85);
   }
   .rl-wheel-hub {
-    width: 30%;
-    height: 30%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28%;
+    height: 28%;
     border-radius: 50%;
     background: radial-gradient(circle, #f0cf78 0%, #8b651c 100%);
     color: #140d08;
     font-weight: bold;
-    font-size: 16px;
+    font-size: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 2px solid #2b1c13;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.75);
+    z-index: 4;
   }
   .rl-felt-layout {
     width: 100%;
@@ -816,10 +839,11 @@
     background: radial-gradient(ellipse at center, #166534 0%, #0b351c 92%);
     border: 2.5px solid var(--brass-bright);
     border-radius: 11px;
-    padding: 9px 11px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 7px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     box-shadow:
       inset 0 0 32px rgba(0, 0, 0, 0.78),
       0 4px 10px rgba(0, 0, 0, 0.65);
@@ -878,14 +902,18 @@
   }
   .cr-box {
     position: relative;
-    background: rgba(11, 53, 28, 0.72);
-    border: 1.5px solid rgba(240, 207, 120, 0.65);
-    border-radius: 6px;
-    padding: 6px 4px;
-    color: var(--ivory);
-    font-weight: bold;
-    font-size: 11px;
+    background: rgba(11, 53, 28, 0.88);
+    border: 2px solid rgba(240, 207, 120, 0.82);
+    border-radius: 7px;
+    padding: 8px 6px;
+    color: #fffdf7;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: 0.3px;
     text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -900,50 +928,51 @@
   }
   .cr-box small {
     display: block;
-    font-size: 8px;
-    font-weight: normal;
-    color: var(--brass-bright);
-    margin-top: 1px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fde68a;
+    margin-top: 2px;
+    letter-spacing: 0.2px;
   }
   .cr-box.has-point {
     box-shadow: inset 0 0 0 2px #f5efe0, 0 0 10px rgba(245, 239, 224, 0.55);
   }
   .cr-box.come-box {
-    background: rgba(21, 128, 61, 0.42);
-    font-size: 11.5px;
-    letter-spacing: 0.9px;
-    padding: 7px;
+    background: rgba(21, 128, 61, 0.62);
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    padding: 9px;
   }
   .cr-box.dont-come {
-    background: rgba(127, 29, 29, 0.42);
-    font-size: 9.5px;
-    padding: 5px 3px;
+    background: rgba(127, 29, 29, 0.62);
+    font-size: 11px;
+    padding: 7px 4px;
   }
   .cr-box.big-box {
-    background: rgba(153, 27, 27, 0.52);
-    font-size: 10px;
+    background: rgba(153, 27, 27, 0.7);
+    font-size: 11.5px;
     flex: 1;
   }
   .cr-box.hard-box {
-    background: rgba(14, 9, 6, 0.55);
-    font-size: 9.5px;
-    padding: 4px 2px;
+    background: rgba(14, 9, 6, 0.75);
+    font-size: 11px;
+    padding: 6px 4px;
   }
   .cr-box.pass-line {
-    background: rgba(21, 128, 61, 0.55);
-    font-size: 12.5px;
-    letter-spacing: 1.2px;
-    padding: 8px;
+    background: rgba(21, 128, 61, 0.72);
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 10px;
   }
   .cr-box.dont-pass {
-    background: rgba(127, 29, 29, 0.48);
-    font-size: 10.5px;
-    padding: 6px;
+    background: rgba(127, 29, 29, 0.68);
+    font-size: 12px;
+    padding: 8px;
   }
   .cr-box.field-box {
-    background: rgba(14, 9, 6, 0.45);
-    font-size: 11px;
-    padding: 7px;
+    background: rgba(14, 9, 6, 0.65);
+    font-size: 12.5px;
+    padding: 9px;
   }
   .cr-chip-badge {
     position: absolute;
@@ -953,9 +982,9 @@
     color: #fff;
     border: 1.5px solid #f0cf78;
     border-radius: 10px;
-    font-size: 8.5px;
-    font-weight: bold;
-    padding: 0 5px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.8);
     pointer-events: none;
   }
@@ -1305,14 +1334,79 @@
     border-radius: 50%;
     border: 5px solid var(--brass-bright);
     margin: 0 auto 10px;
-    background: conic-gradient(#15803d 0 45deg, #991b1b 45deg 90deg, #1d4ed8 90deg 135deg, #b45309 135deg 180deg, #6b21a8 180deg 225deg, #0f766e 225deg 270deg, #be123c 270deg 315deg, #ca8a04 315deg 360deg);
+    background: #140c08;
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+    overflow: hidden;
     box-shadow: 0 10px 24px rgba(0,0,0,0.75);
     transition: transform 1.2s cubic-bezier(0.15, 0.85, 0.25, 1);
   }
-  .wf-hub { width: 52px; height: 52px; border-radius: 50%; background: #140c08; border: 2px solid var(--brass-bright); color: var(--brass-bright); font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .wf-wheel-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .wf-hub { position: relative; z-index: 3; width: 50px; height: 50px; border-radius: 50%; background: #140c08; border: 2px solid var(--brass-bright); color: var(--brass-bright); font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+
+  /* TIERED WHEEL OF FORTUNE CELEBRATION */
+  #wf-celebration-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+  .wf-confetti {
+    position: absolute;
+    top: -16px;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0.95;
+    animation: wfConfettiFall linear forwards;
+  }
+  @keyframes wfConfettiFall {
+    0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg) scale(0.85); opacity: 0.2; }
+  }
+  .wf-celeb-banner {
+    position: fixed;
+    top: 22%;
+    left: 50%;
+    transform: translateX(-50%) scale(0.6);
+    background: linear-gradient(180deg, #451a03 0%, #1c0c04 100%);
+    border: 4px solid var(--brass-bright);
+    border-radius: 18px;
+    padding: 16px 28px;
+    text-align: center;
+    color: var(--brass-bright);
+    font-weight: bold;
+    box-shadow: 0 0 40px rgba(240, 207, 120, 0.85), 0 18px 40px rgba(0,0,0,0.9);
+    z-index: 10000;
+    pointer-events: none;
+    animation: wfBannerPop 0.4s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+  }
+  @keyframes wfBannerPop {
+    to { transform: translateX(-50%) scale(1); }
+  }
+  .wf-insane-shake {
+    animation: wfInsaneShake 0.14s infinite alternate ease-in-out;
+  }
+  @keyframes wfInsaneShake {
+    from { transform: translate(-4px, -2px) rotate(-0.4deg); }
+    to   { transform: translate(4px, 2px) rotate(0.4deg); }
+  }
+  .wf-strobe {
+    animation: wfStrobe 0.28s infinite alternate;
+  }
+  @keyframes wfStrobe {
+    from { box-shadow: inset 0 0 80px rgba(240, 207, 120, 0.45); }
+    to   { box-shadow: inset 0 0 120px rgba(239, 68, 68, 0.55); }
+  }
   .wf-stage-layout {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
@@ -1769,6 +1863,7 @@
           <button class="btn" onclick="clearTableBet('pk')">Clear</button>
         </div>
         <button class="btn btn-primary" id="pk-drop-btn" onclick="dropPlinko()">✨ Drop Disc</button>
+        <button class="btn" id="pk-drop5-btn" onclick="dropPlinkoBurst(5)">🔥 Drop 5!</button>
       </div>
     </div>
 
@@ -1794,6 +1889,8 @@
       <div class="status-banner" id="wf-status">Spin the wheel ($50) to pick a consonant, or buy any vowel (blue) for $250!</div>
       <div class="controls-bar">
         <button class="btn btn-primary" onclick="wfSpinWheel()">🎡 Spin Wheel ($50)</button>
+        <input id="wf-solve-input" type="text" placeholder="Type full puzzle to solve..." onkeydown="if(event.key==='Enter') wfSolvePuzzle()" style="background:#241710; color:var(--ivory); border:1.5px solid var(--brass); border-radius:6px; padding:5px 9px; font-family:inherit; font-size:11.5px; min-width:190px;" />
+        <button class="btn" onclick="wfSolvePuzzle()">🏆 Solve Puzzle</button>
         <button class="btn" onclick="wfNewPuzzle()">New Puzzle</button>
       </div>
     </div>
@@ -2218,7 +2315,34 @@
 
   /* 3D ROULETTE */
   const RL_RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-  let rlBets = {}, rlAngle = 0;
+  // Standard American Roulette 38-pocket wheel order (clockwise)
+  const RL_WHEEL_ORDER = [
+    '0', 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1,
+    '00', 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2
+  ];
+  let rlBets = {}, rlAngle = 0, rlBallAngle = 0;
+
+  function buildRouletteWheelSVG() {
+    const n = RL_WHEEL_ORDER.length;
+    const step = 360 / n;
+    const cx = 120, cy = 120, rOut = 116, rIn = 46, rTxt = 98;
+    let wedges = '';
+    RL_WHEEL_ORDER.forEach((val, i) => {
+      const a0 = (i * step - 90 - step / 2) * Math.PI / 180;
+      const a1 = ((i + 1) * step - 90 - step / 2) * Math.PI / 180;
+      const x0 = cx + rOut * Math.cos(a0), y0 = cy + rOut * Math.sin(a0);
+      const x1 = cx + rOut * Math.cos(a1), y1 = cy + rOut * Math.sin(a1);
+      const x2 = cx + rIn * Math.cos(a1),  y2 = cy + rIn * Math.sin(a1);
+      const x3 = cx + rIn * Math.cos(a0),  y3 = cy + rIn * Math.sin(a0);
+      const fill = (val === '0' || val === '00') ? '#15803d' : (RL_RED.has(val) ? '#991b1b' : '#18181b');
+      const midDeg = i * step;
+      const midRad = (midDeg - 90) * Math.PI / 180;
+      const tx = cx + rTxt * Math.cos(midRad), ty = cy + rTxt * Math.sin(midRad);
+      wedges += `<path d="M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)} Z" fill="${fill}" stroke="#f0cf78" stroke-width="0.6"/>`;
+      wedges += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fffdf7" font-size="8.2" font-weight="bold" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midDeg.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${val}</text>`;
+    });
+    return `<svg class="rl-wheel-svg" viewBox="0 0 240 240">${wedges}</svg>`;
+  }
   function placeRouletteBet(spot) {
     if (chips < bets.rl) return;
     chips -= bets.rl; rlBets[spot] = (rlBets[spot] || 0) + bets.rl;
@@ -2294,8 +2418,14 @@
     }).join('');
     mirror.innerHTML = `
       <div class="rl-3d-assembly">
-        <div class="rl-wheel-bowl" id="rl-wheel-bowl" style="transform:rotate(${rlAngle}deg)">
-          <div class="rl-wheel-hub">${winNum === null ? '1924' : winNum}</div>
+        <div class="rl-wheel-bowl" id="rl-wheel-bowl">
+          <div class="rl-wheel-rotor" id="rl-wheel-rotor" style="transform:rotate(${rlAngle}deg)">
+            ${buildRouletteWheelSVG()}
+          </div>
+          <div class="rl-ball-track" id="rl-ball-track" style="transform:rotate(${rlBallAngle}deg)">
+            <div class="rl-ball"></div>
+          </div>
+          <div class="rl-wheel-hub" id="rl-wheel-hub">${winNum === null ? '1924' : winNum}</div>
         </div>
         <div class="rl-felt-layout">
           <div class="rl-main-grid">
@@ -2313,12 +2443,20 @@
   }
   function spinRoulette() {
     if (!Object.keys(rlBets).length) { document.getElementById('rl-status').textContent = 'Place at least one chip on the 3D Roulette felt!'; return; }
-    const wheelIdx = Math.floor(Math.random() * 38);
-    const winNum = wheelIdx === 37 ? '00' : wheelIdx;
+    const wheelIdx = Math.floor(Math.random() * RL_WHEEL_ORDER.length);
+    const winNum = RL_WHEEL_ORDER[wheelIdx];
     const isNum = typeof winNum === 'number';
-    rlAngle += 720 + Math.floor(Math.random() * 360);
-    const bowl = document.getElementById('rl-wheel-bowl');
-    if (bowl) bowl.style.transform = `rotate(${rlAngle}deg)`;
+    const step = 360 / RL_WHEEL_ORDER.length;
+    const pocketDeg = wheelIdx * step;
+    // Spin wheel forward 3 full turns; spin ball backward so it settles right on the winning pocket
+    rlAngle += 1080 + Math.floor(Math.random() * 180);
+    const finalWheelMod = ((rlAngle % 360) + 360) % 360;
+    const targetBallMod = (finalWheelMod + pocketDeg) % 360;
+    rlBallAngle = rlBallAngle - 1440 - ((rlBallAngle - targetBallMod) % 360 + 360) % 360;
+    const rotor = document.getElementById('rl-wheel-rotor');
+    const ballTrack = document.getElementById('rl-ball-track');
+    if (rotor) rotor.style.transform = `rotate(${rlAngle}deg)`;
+    if (ballTrack) ballTrack.style.transform = `rotate(${rlBallAngle}deg)`;
     setTimeout(() => {
       let payout = 0;
       for (const [k, amt] of Object.entries(rlBets)) {
@@ -2348,7 +2486,7 @@
       if (payout > 0) { chips += payout; compTickets += Math.max(2, Math.floor(payout / 50)); sfx.win(); settleAllRivals(1); document.getElementById('rl-status').textContent = `Ball landed on ${winNum}! You won $${payout}!`; }
       else { sfx.lose(); settleAllRivals(-1); document.getElementById('rl-status').textContent = `Ball landed on ${winNum}. House wins this spin.`; }
       updateHUD(); render3DRouletteTable(winNum);
-    }, 650);
+    }, 2250);
   }
 
   /* HOLD'EM */
@@ -2938,7 +3076,8 @@
   };
   let plinkoRisk = 'med';
   let plinkoRows = 10;
-  let plinkoRunning = false;
+  let plinkoBalls = [];
+  let plinkoRafId = null;
 
   function getPlinkoMults() {
     return PLINKO_TABLES[plinkoRows][plinkoRisk];
@@ -2951,7 +3090,7 @@
   }
 
   function setPlinkoRisk(risk) {
-    if (plinkoRunning || !PLINKO_TABLES[plinkoRows][risk]) return;
+    if (plinkoBalls.length > 0 || !PLINKO_TABLES[plinkoRows][risk]) return;
     plinkoRisk = risk;
     document.querySelectorAll('[data-pkrisk]').forEach(b => b.classList.toggle('active', b.dataset.pkrisk === risk));
     updatePlinkoModeLabel();
@@ -2960,7 +3099,7 @@
   }
 
   function setPlinkoRows(rows) {
-    if (plinkoRunning || !PLINKO_TABLES[rows]) return;
+    if (plinkoBalls.length > 0 || !PLINKO_TABLES[rows]) return;
     plinkoRows = rows;
     document.querySelectorAll('[data-pkrows]').forEach(b => b.classList.toggle('active', Number(b.dataset.pkrows) === rows));
     updatePlinkoModeLabel();
@@ -2968,7 +3107,7 @@
     sfx.click();
   }
 
-  function drawPlinkoBoard(ball = null, trail = [], hitPeg = null) {
+  function drawPlinkoBoard(balls = [], hitPegs = []) {
     const canvas = document.getElementById('plinko-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -3005,7 +3144,7 @@
       const py = topPad + r * rowGap;
       for (let c = 0; c < count; c++) {
         const px = startX + c * colGap;
-        const isHit = hitPeg && Math.hypot(hitPeg.x - px, hitPeg.y - py) < 18;
+        const isHit = hitPegs.some(hp => Math.hypot(hp.x - px, hp.y - py) < 18);
 
         if (isHit) {
           ctx.beginPath();
@@ -3044,34 +3183,93 @@
       ctx.fillText(`${m}x`, bx + bw / 2, by + bucketH / 2);
     });
 
-    // Draw golden disc trail
-    trail.forEach((pt, idx) => {
-      const alpha = ((idx + 1) / (trail.length + 1)) * 0.45;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 4 + idx * 0.8, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(240, 207, 120, ${alpha})`;
-      ctx.fill();
-    });
+    // Draw golden trails & discs for all active pucks
+    balls.forEach(b => {
+      b.trail.forEach((pt, idx) => {
+        const alpha = ((idx + 1) / (b.trail.length + 1)) * 0.4;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4 + idx * 0.7, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(240, 207, 120, ${alpha})`;
+        ctx.fill();
+      });
 
-    // Draw gleaming brass disc
-    if (ball) {
-      const discGrad = ctx.createRadialGradient(ball.x - 3, ball.y - 3, 1, ball.x, ball.y, 11);
+      const discGrad = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, 11);
       discGrad.addColorStop(0, '#ffffff');
       discGrad.addColorStop(0.4, '#f0cf78');
       discGrad.addColorStop(1, '#8b651c');
       ctx.beginPath();
-      ctx.arc(ball.x, ball.y, 10, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, 10, 0, Math.PI * 2);
       ctx.fillStyle = discGrad;
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#fff8dc';
       ctx.stroke();
+    });
+  }
+
+  function stepPlinkoLoop(now) {
+    const activeHitPegs = [];
+    const remaining = [];
+
+    plinkoBalls.forEach(b => {
+      const elapsed = now - b.segStart;
+      const t = Math.min(1, elapsed / b.segDuration);
+      const p0 = b.path[b.segIdx];
+      const p1 = b.path[b.segIdx + 1];
+
+      const isFinalDrop = b.segIdx === b.path.length - 2;
+      const arcLift = isFinalDrop ? 12 : 20;
+      b.x = p0.x + (p1.x - p0.x) * t;
+      const baseY = p0.y + (p1.y - p0.y) * (t * t * (0.65 + 0.35 * t));
+      b.y = baseY - Math.sin(t * Math.PI) * arcLift;
+
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > 9) b.trail.shift();
+
+      if (b.activeHitPeg && (now - b.hitPegTime < 180)) {
+        activeHitPegs.push(b.activeHitPeg);
+      }
+
+      if (t >= 1) {
+        b.segIdx++;
+        b.segStart = now;
+        if (b.segIdx < b.path.length - 1) {
+          b.activeHitPeg = p1;
+          b.hitPegTime = now;
+          playTone(420 + b.segIdx * 32, 'triangle', 0.04, 0.03);
+          remaining.push(b);
+        } else {
+          // Puck settled into its multiplier bucket
+          const mult = b.mults[b.bucketIdx];
+          const payout = Math.round(b.wager * mult);
+          chips += payout;
+          if (mult >= 1) {
+            compTickets += Math.max(1, Math.floor(payout / 45));
+            sfx.win();
+            document.getElementById('pk-status').textContent = `✨ Landed in ${mult}x! You won $${payout}!`;
+          } else {
+            sfx.lose();
+            document.getElementById('pk-status').textContent = `Landed in ${mult}x. Returned $${payout}.`;
+          }
+          updateHUD();
+        }
+      } else {
+        remaining.push(b);
+      }
+    });
+
+    plinkoBalls = remaining;
+    drawPlinkoBoard(plinkoBalls, activeHitPegs);
+
+    if (plinkoBalls.length > 0) {
+      plinkoRafId = requestAnimationFrame(stepPlinkoLoop);
+    } else {
+      plinkoRafId = null;
     }
   }
 
   function dropPlinko() {
     const wager = bets.pk || 0;
-    if (plinkoRunning) return;
     if (wager <= 0) {
       document.getElementById('pk-status').textContent = 'Add chips to wager before dropping a disc!';
       return;
@@ -3083,13 +3281,9 @@
     const canvas = document.getElementById('plinko-canvas');
     if (!canvas) return;
 
-    plinkoRunning = true;
-    const dropBtn = document.getElementById('pk-drop-btn');
-    if (dropBtn) dropBtn.disabled = true;
     chips -= wager;
     updateHUD();
     sfx.click();
-    document.getElementById('pk-status').textContent = `Dropping disc down ${plinkoRows} rows (${plinkoRisk.toUpperCase()} risk)...`;
 
     const w = canvas.width;
     const h = canvas.height;
@@ -3102,7 +3296,7 @@
     const colGap = Math.min(62, (w - 90) / (maxCols - 1));
 
     const path = [{ x: w / 2, y: 18 }];
-    let offset = 0; // -plinkoRows/2 .. +plinkoRows/2
+    let offset = 0;
     for (let r = 0; r < plinkoRows; r++) {
       offset += Math.random() < 0.5 ? -0.5 : 0.5;
       path.push({
@@ -3115,33 +3309,32 @@
     const bw = (w - 32) / mults.length;
     path.push({ x: 16 + bucketIdx * bw + bw / 2, y: h - bucketH / 2 - 8 });
 
-    let step = 0;
-    const trail = [];
-    const timer = setInterval(() => {
-      const pt = path[step];
-      drawPlinkoBoard(pt, trail, step > 0 && step < path.length - 1 ? pt : null);
-      trail.push(pt);
-      if (trail.length > 5) trail.shift();
-      playTone(420 + step * 35, 'triangle', 0.045, 0.04);
-      step++;
-      if (step >= path.length) {
-        clearInterval(timer);
-        plinkoRunning = false;
-        if (dropBtn) dropBtn.disabled = false;
-        const mult = mults[bucketIdx];
-        const payout = Math.round(wager * mult);
-        chips += payout;
-        if (mult >= 1) {
-          compTickets += Math.max(1, Math.floor(payout / 45));
-          sfx.win();
-          document.getElementById('pk-status').textContent = `✨ Landed in ${mult}x! You won $${payout}!`;
-        } else {
-          sfx.lose();
-          document.getElementById('pk-status').textContent = `Landed in ${mult}x. Returned $${payout}.`;
-        }
-        updateHUD();
-      }
-    }, 105);
+    plinkoBalls.push({
+      wager,
+      mults,
+      bucketIdx,
+      path,
+      x: path[0].x,
+      y: path[0].y,
+      trail: [],
+      segIdx: 0,
+      segStart: performance.now(),
+      segDuration: 155 + Math.random() * 25,
+      activeHitPeg: null,
+      hitPegTime: 0
+    });
+
+    document.getElementById('pk-status').textContent = `${plinkoBalls.length} puck${plinkoBalls.length > 1 ? 's' : ''} dropping (${plinkoRisk.toUpperCase()} · ${plinkoRows} Rows)...`;
+
+    if (!plinkoRafId) {
+      plinkoRafId = requestAnimationFrame(stepPlinkoLoop);
+    }
+  }
+
+  function dropPlinkoBurst(count = 5) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => dropPlinko(), i * 110);
+    }
   }
 
   /* WHEEL OF FORTUNE (3D STAGE + DISPLAY BOARD + CONTESTANTS) */
@@ -3153,6 +3346,7 @@
     { cat: 'NIGHTLIFE', text: 'SECRET PASSWORD' }
   ];
   const WF_WEDGES = [250, 500, 600, 750, 1000, 1500, 300, 400];
+  const WF_WEDGE_COLORS = ['#15803d', '#991b1b', '#1d4ed8', '#b45309', '#6b21a8', '#0f766e', '#be123c', '#ca8a04'];
   const WF_VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
   let wfPuzzle = WF_PUZZLES[0];
   let wfGuessed = new Set();
@@ -3160,6 +3354,102 @@
   let wfWedge = 500;
   let wfAngle = 0;
   let wfSpun = false;
+
+  function buildWfWheelSVG() {
+    const n = WF_WEDGES.length;
+    const step = 360 / n;
+    const cx = 100, cy = 100, r = 98;
+    let out = '';
+    WF_WEDGES.forEach((val, i) => {
+      const a0 = (i * step - 90 - step / 2) * Math.PI / 180;
+      const a1 = ((i + 1) * step - 90 - step / 2) * Math.PI / 180;
+      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      const midDeg = i * step;
+      const midRad = (midDeg - 90) * Math.PI / 180;
+      const tx = cx + 66 * Math.cos(midRad), ty = cy + 66 * Math.sin(midRad);
+      out += `<path d="M ${cx} ${cy} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${WF_WEDGE_COLORS[i % WF_WEDGE_COLORS.length]}" stroke="#f0cf78" stroke-width="1.6"/>`;
+      out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fffdf7" font-size="13" font-weight="bold" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midDeg.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">$${val}</text>`;
+    });
+    return `<svg class="wf-wheel-svg" viewBox="0 0 200 200">${out}</svg>`;
+  }
+
+  function triggerWfCelebration(hiddenRatio) {
+    // Tier scales from 1 (normal solve) up to 4 (nearly blind solve!)
+    const tier = hiddenRatio >= 0.7 ? 4 : (hiddenRatio >= 0.45 ? 3 : (hiddenRatio >= 0.2 ? 2 : 1));
+    const labels = {
+      1: ['🎉 PUZZLE SOLVED!', 'Smooth finish!'],
+      2: ['✨ SHARP MIND!', 'Early solve bonus vibes!'],
+      3: ['🔥 UNBELIEVABLE!', 'Almost no letters on the board!'],
+      4: ['💥 LEGENDARY PSYCHIC SOLVE!!', 'CALL THE 1924 PRESSES!!']
+    };
+    const [title, sub] = labels[tier];
+    const count = tier === 4 ? 140 : (tier === 3 ? 85 : (tier === 2 ? 48 : 26));
+    const colors = ['#f0cf78', '#ef4444', '#22c55e', '#38bdf8', '#f472b6', '#ffffff'];
+
+    let overlay = document.getElementById('wf-celebration-overlay');
+    if (overlay) overlay.remove();
+    overlay = document.createElement('div');
+    overlay.id = 'wf-celebration-overlay';
+    document.body.appendChild(overlay);
+
+    const banner = document.createElement('div');
+    banner.className = 'wf-celeb-banner';
+    banner.innerHTML = `<div style="font-size:${18 + tier * 4}px; letter-spacing:1.2px;">${title}</div><div style="font-size:12px; color:#fffdf7; margin-top:4px;">${sub} · +$${wfPot.toLocaleString()}</div>`;
+    overlay.appendChild(banner);
+
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'wf-confetti';
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = `${1.4 + Math.random() * (tier === 4 ? 2.2 : 1.6)}s`;
+      p.style.animationDelay = `${Math.random() * 0.45}s`;
+      p.style.width = `${tier >= 3 ? 12 : 9}px`;
+      p.style.height = `${tier >= 3 ? 16 : 12}px`;
+      overlay.appendChild(p);
+    }
+
+    const panel = document.getElementById('panel-wf');
+    if (tier >= 3 && panel) panel.classList.add('wf-insane-shake');
+    if (tier === 4) overlay.classList.add('wf-strobe');
+
+    setTimeout(() => {
+      if (panel) panel.classList.remove('wf-insane-shake');
+      overlay.remove();
+    }, tier === 4 ? 4200 : (tier === 3 ? 3200 : 2400));
+  }
+
+  function wfSolvePuzzle() {
+    const clean = wfPuzzle.text.replace(/ /g, '');
+    const hiddenCount = clean.split('').filter(c => !wfGuessed.has(c)).length;
+    if (hiddenCount === 0) return;
+    const input = document.getElementById('wf-solve-input');
+    const guess = input ? input.value : '';
+    if (!guess.trim()) {
+      document.getElementById('wf-status').textContent = 'Type your answer in the Solve box first!';
+      if (input) input.focus();
+      return;
+    }
+    if (guess.trim().toUpperCase() === wfPuzzle.text.toUpperCase()) {
+      const hiddenRatio = hiddenCount / clean.length;
+      clean.split('').forEach(c => wfGuessed.add(c));
+      const bonus = Math.round(hiddenRatio * 1000);
+      wfPot += bonus;
+      chips += wfPot;
+      compTickets += Math.max(8, Math.floor(wfPot / 80));
+      if (input) input.value = '';
+      sfx.charge();
+      document.getElementById('wf-status').textContent = `🎉 SOLVED "${wfPuzzle.text}" with ${hiddenCount} hidden! Bonus +$${bonus} · Total Won: $${wfPot.toLocaleString()}!`;
+      updateHUD();
+      updateWfUI();
+      triggerWfCelebration(hiddenRatio);
+    } else {
+      sfx.lose();
+      if (input) input.select();
+      document.getElementById('wf-status').textContent = `Not quite! Keep spinning or try solving again.`;
+    }
+  }
 
   function renderWfContestants() {
     const podiumHTML = (p, isYou = false) => {
@@ -3187,6 +3477,11 @@
     const hubEl = document.getElementById('wf-hub');
     const boardEl = document.getElementById('wf-board');
     const keysEl = document.getElementById('wf-keyboard');
+    const wheelEl = document.getElementById('wf-wheel-3d');
+
+    if (wheelEl && !wheelEl.querySelector('.wf-wheel-svg')) {
+      wheelEl.insertAdjacentHTML('afterbegin', buildWfWheelSVG());
+    }
 
     if (catEl) catEl.textContent = wfPuzzle.cat;
     if (potEl) potEl.textContent = `$${wfPot.toLocaleString()}`;
@@ -3291,6 +3586,7 @@
       sfx.win();
       document.getElementById('wf-status').textContent = `🎉 Solved "${wfPuzzle.text}"! You won $${wfPot.toLocaleString()}!`;
       updateHUD();
+      triggerWfCelebration(0);
     }
     updateWfUI();
   }
