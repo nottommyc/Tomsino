@@ -1501,6 +1501,11 @@
     box-shadow: 0 0 12px rgba(240, 207, 120, 0.35);
     min-width: 120px;
   }
+  .wf-podium.active-turn {
+    border-color: #4ade80;
+    box-shadow: 0 0 16px rgba(74, 222, 128, 0.7), inset 0 0 8px rgba(74, 222, 128, 0.25);
+    transform: scale(1.04);
+  }
   .wf-podium img {
     width: 34px;
     height: 34px;
@@ -3354,24 +3359,78 @@
   let wfWedge = 500;
   let wfAngle = 0;
   let wfSpun = false;
+  let wfTurn = 'you'; // 'you' | 0 | 1 | 2 (NPCS indices)
+  let wfTurnLock = false;
+  let wfNpcTimer = null;
 
-  function buildWfWheelSVG() {
-    const n = WF_WEDGES.length;
-    const step = 360 / n;
-    const cx = 100, cy = 100, r = 98;
-    let out = '';
-    WF_WEDGES.forEach((val, i) => {
-      const a0 = (i * step - 90 - step / 2) * Math.PI / 180;
-      const a1 = ((i + 1) * step - 90 - step / 2) * Math.PI / 180;
-      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
-      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-      const midDeg = i * step;
-      const midRad = (midDeg - 90) * Math.PI / 180;
-      const tx = cx + 66 * Math.cos(midRad), ty = cy + 66 * Math.sin(midRad);
-      out += `<path d="M ${cx} ${cy} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${WF_WEDGE_COLORS[i % WF_WEDGE_COLORS.length]}" stroke="#f0cf78" stroke-width="1.6"/>`;
-      out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fffdf7" font-size="13" font-weight="bold" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${midDeg.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">$${val}</text>`;
-    });
-    return `<svg class="wf-wheel-svg" viewBox="0 0 200 200">${out}</svg>`;
+  function wfIsSolved() {
+    return wfPuzzle.text.replace(/ /g, '').split('').every(c => wfGuessed.has(c));
+  }
+
+  function wfNextTurn() {
+    const order = ['you', 0, 1, 2];
+    const idx = order.indexOf(wfTurn);
+    wfTurn = order[(idx + 1) % order.length];
+    wfSpun = false;
+    updateWfUI();
+    if (wfTurn !== 'you' && !wfIsSolved()) {
+      wfTurnLock = true;
+      clearTimeout(wfNpcTimer);
+      wfNpcTimer = setTimeout(() => wfNpcTakeTurn(wfTurn), 1100);
+    } else {
+      wfTurnLock = false;
+    }
+  }
+
+  function wfNpcTakeTurn(npcIdx) {
+    if (wfIsSolved() || wfTurn !== npcIdx) { wfTurnLock = false; return; }
+    const npc = NPCS[npcIdx];
+    if (!npc) { wfNextTurn(); return; }
+
+    // Spin the wheel for the rival
+    wfWedge = WF_WEDGES[Math.floor(Math.random() * WF_WEDGES.length)];
+    wfAngle += 540 + Math.floor(Math.random() * 360);
+    const wheel = document.getElementById('wf-wheel-3d');
+    if (wheel) wheel.style.transform = `rotate(${wfAngle}deg)`;
+    sfx.chip();
+    updateWfUI();
+    document.getElementById('wf-status').textContent = `🎡 ${npc.name} spins $${wfWedge}...`;
+
+    wfNpcTimer = setTimeout(() => {
+      if (wfIsSolved() || wfTurn !== npcIdx) { wfTurnLock = false; return; }
+      const unguessedConsonants = 'BCDFGHJKLMNPQRSTVWXYZ'.split('').filter(c => !wfGuessed.has(c));
+      if (!unguessedConsonants.length) {
+        wfNextTurn();
+        return;
+      }
+      // Pick a consonant (small smart bias toward letters actually in the puzzle)
+      const inPuzzle = unguessedConsonants.filter(c => wfPuzzle.text.includes(c));
+      const pick = (inPuzzle.length && Math.random() < 0.48)
+        ? inPuzzle[Math.floor(Math.random() * inPuzzle.length)]
+        : unguessedConsonants[Math.floor(Math.random() * unguessedConsonants.length)];
+
+      wfGuessed.add(pick);
+      const count = wfPuzzle.text.split('').filter(c => c === pick).length;
+      if (count > 0) {
+        const earned = count * wfWedge;
+        npc.stack += earned;
+        sfx.win();
+        document.getElementById('wf-status').textContent = `${npc.name} guesses "${pick}" — found ${count}! (+$${earned})`;
+        updateWfUI();
+        if (wfIsSolved()) {
+          wfTurnLock = false;
+          document.getElementById('wf-status').textContent = `🏆 ${npc.name} completed "${wfPuzzle.text}"! Start a New Puzzle.`;
+          return;
+        }
+        // Rival gets to spin again on a hit
+        wfNpcTimer = setTimeout(() => wfNpcTakeTurn(npcIdx), 1200);
+      } else {
+        sfx.lose();
+        document.getElementById('wf-status').textContent = `${npc.name} guesses "${pick}" — none on the board. Next turn!`;
+        updateWfUI();
+        wfNpcTimer = setTimeout(() => wfNextTurn(), 1000);
+      }
+    }, 1050);
   }
 
   function triggerWfCelebration(hiddenRatio) {
@@ -3452,11 +3511,12 @@
   }
 
   function renderWfContestants() {
-    const podiumHTML = (p, isYou = false) => {
+    const podiumHTML = (p, isYou = false, idx = -1) => {
       if (!p) return '';
-      return `<div class="wf-podium ${isYou ? 'is-you' : ''}">
+      const isTurn = isYou ? wfTurn === 'you' : wfTurn === idx;
+      return `<div class="wf-podium ${isYou ? 'is-you' : ''} ${isTurn ? 'active-turn' : ''}">
         <img src="${p.avatar}" alt="${p.name}" />
-        <strong>${isYou ? `${p.name} (YOU)` : p.name}</strong>
+        <strong>${isYou ? `${p.name} (YOU)` : p.name} ${isTurn ? '🎯' : ''}</strong>
         <span>$${(isYou ? chips : p.stack).toLocaleString()}</span>
       </div>`;
     };
@@ -3464,10 +3524,30 @@
     const left = document.getElementById('wf-podium-left');
     const right = document.getElementById('wf-podium-right');
     const you = document.getElementById('wf-podium-you');
-    if (top) top.innerHTML = podiumHTML(NPCS[0]);
-    if (left) left.innerHTML = podiumHTML(NPCS[1]);
-    if (right) right.innerHTML = podiumHTML(NPCS[2]);
-    if (you) you.innerHTML = podiumHTML(playerProfile, true);
+    if (top) top.innerHTML = podiumHTML(NPCS[0], false, 0);
+    if (left) left.innerHTML = podiumHTML(NPCS[1], false, 1);
+    if (right) right.innerHTML = podiumHTML(NPCS[2], false, 2);
+    if (you) you.innerHTML = podiumHTML(playerProfile, true, -1);
+  }
+
+  function buildWfWheelSVG() {
+    const n = WF_WEDGES.length;
+    const step = 360 / n;
+    const cx = 74, cy = 74, rOut = 72, rTxt = 50;
+    let slices = '';
+    WF_WEDGES.forEach((val, i) => {
+      const a0 = (i * step - 90) * Math.PI / 180;
+      const a1 = ((i + 1) * step - 90) * Math.PI / 180;
+      const x0 = cx + rOut * Math.cos(a0), y0 = cy + rOut * Math.sin(a0);
+      const x1 = cx + rOut * Math.cos(a1), y1 = cy + rOut * Math.sin(a1);
+      const midDeg = i * step + step / 2;
+      const midRad = (midDeg - 90) * Math.PI / 180;
+      const tx = cx + rTxt * Math.cos(midRad), ty = cy + rTxt * Math.sin(midRad);
+      const fill = WF_WEDGE_COLORS[i % WF_WEDGE_COLORS.length];
+      slices += `<path d="M ${cx} ${cy} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${fill}" stroke="#f0cf78" stroke-width="1"/>`;
+      slices += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="#fffdf7" font-size="9.5" font-weight="bold" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(midDeg).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">$${val}</text>`;
+    });
+    return `<svg class="wf-wheel-svg" viewBox="0 0 148 148">${slices}</svg>`;
   }
 
   function updateWfUI() {
@@ -3503,7 +3583,7 @@
       keysEl.innerHTML = letters.map(ch => {
         const isVowel = WF_VOWELS.has(ch);
         const title = isVowel ? `Buy vowel ${ch} ($250)` : `Guess consonant ${ch}`;
-        return `<button class="wf-key ${isVowel ? 'vowel' : ''}" title="${title}" ${wfGuessed.has(ch) ? 'disabled' : ''} onclick="wfGuess('${ch}')">${ch}</button>`;
+        return `<button class="wf-key ${isVowel ? 'vowel' : ''}" title="${title}" ${(wfGuessed.has(ch) || wfTurn !== 'you' || wfTurnLock) ? 'disabled' : ''} onclick="wfGuess('${ch}')">${ch}</button>`;
       }).join('');
     }
 
@@ -3511,16 +3591,23 @@
   }
 
   function wfNewPuzzle() {
+    clearTimeout(wfNpcTimer);
     wfPuzzle = WF_PUZZLES[Math.floor(Math.random() * WF_PUZZLES.length)];
     wfGuessed = new Set();
     wfPot = 0;
     wfSpun = false;
+    wfTurn = 'you';
+    wfTurnLock = false;
     const status = document.getElementById('wf-status');
-    if (status) status.textContent = 'Spin the wheel ($50) then pick a letter!';
+    if (status) status.textContent = 'Your turn! Spin the wheel ($50) or buy a vowel (blue) for $250!';
     updateWfUI();
   }
 
   function wfSpinWheel() {
+    if (wfTurn !== 'you' || wfTurnLock) {
+      document.getElementById('wf-status').textContent = 'Wait for your turn!';
+      return;
+    }
     if (chips < 50) {
       document.getElementById('wf-status').textContent = 'Not enough chips to spin the wheel!';
       return;
@@ -3538,7 +3625,7 @@
   }
 
   function wfGuess(ch) {
-    if (wfGuessed.has(ch)) return;
+    if (wfGuessed.has(ch) || wfTurn !== 'you' || wfTurnLock) return;
     const isVowel = WF_VOWELS.has(ch);
 
     if (isVowel) {
@@ -3555,10 +3642,12 @@
       const count = wfPuzzle.text.split('').filter(c => c === ch).length;
       if (count > 0) {
         sfx.win();
-        document.getElementById('wf-status').textContent = `Bought vowel "${ch}" for $250 — found ${count}!`;
+        document.getElementById('wf-status').textContent = `Bought vowel "${ch}" for $250 — found ${count}! Your turn continues.`;
       } else {
         sfx.lose();
-        document.getElementById('wf-status').textContent = `Bought vowel "${ch}" for $250 — none on the board.`;
+        document.getElementById('wf-status').textContent = `Bought vowel "${ch}" for $250 — none on the board. Passing turn!`;
+        updateWfUI();
+        if (!wfIsSolved()) { wfNextTurn(); return; }
       }
     } else {
       if (!wfSpun) {
@@ -3572,14 +3661,16 @@
         const earned = count * wfWedge;
         wfPot += earned;
         sfx.win();
-        document.getElementById('wf-status').textContent = `Found ${count} "${ch}"! +$${earned} added to the pot.`;
+        document.getElementById('wf-status').textContent = `Found ${count} "${ch}"! +$${earned} added to the pot. Spin again!`;
       } else {
         sfx.lose();
-        document.getElementById('wf-status').textContent = `No "${ch}" in the puzzle. Spin again!`;
+        document.getElementById('wf-status').textContent = `No "${ch}" in the puzzle. Passing turn!`;
+        updateWfUI();
+        if (!wfIsSolved()) { wfNextTurn(); return; }
       }
     }
 
-    const solved = wfPuzzle.text.replace(/ /g, '').split('').every(c => wfGuessed.has(c));
+    const solved = wfIsSolved();
     if (solved) {
       chips += wfPot;
       compTickets += Math.max(5, Math.floor(wfPot / 100));
